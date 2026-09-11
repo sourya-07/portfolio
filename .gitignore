@@ -1,0 +1,27 @@
+# Dependencies and caches
+node_modules/
+.DS_Store
+*.log
+
+# Build and generated artifacts
+build/
+dist/
+.react-router/
+coverage/
+test-results/
+mail-out/
+.e2e/
+
+# Local environment secrets (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Heavy local design assets, screenshots, references, and backups
+wip-backup-2026-12-06/
+reference/
+assets-src/
+design/shots/
+design/demo/shots/
+design/demo/vendor/
+design/demo/Portfolio-demo.html
