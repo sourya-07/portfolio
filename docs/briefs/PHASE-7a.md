@@ -1,0 +1,39 @@
+# Phase 7a — Database and API (builder: Opus, high)
+
+Read first: `PLAN.md` Part 2 rules 0.1–0.12 (especially 0.4 database safety, 0.6 docs, 0.7 privacy), **section 5.2 in full** (it is the spec: endpoints, trap rules, status token, tables, outbox flow, tracker stages, mail in development), sections 6 and 8. All paths under `/Users/souryagupta/Desktop/Portfolio/`. Work only inside `site/apps/api/`, `site/packages/shared/` and root config files of `site/` that need a script or ignore line. Do not commit. Another builder may be working on `site/apps/web` — do not touch it.
+
+## Already done for you
+
+- Postgres 18.6 (Homebrew, localhost:5432) has role `portfolio_app` (login, owns two databases) and databases `portfolio_dev` and `portfolio_test`. Their URLs are in `site/apps/api/.env` (git-ignored) as `DATABASE_URL` and `TEST_DATABASE_URL`. **Connect only with these URLs. Never connect as any other role, never touch any other database.** Do not print the password anywhere (logs, report).
+
+## Build (this phase: schema, API server, validation, limits; the worker is phase 7b/7c)
+
+1. `packages/shared`: the contact form schema in **Zod 4** (exact pin; read the v4 docs — the API changed): `name` 1–80 after trim, `email` valid and ≤ 254, `message` 10–2,000 after trim, optional `company` ≤ 120, `ticket` string, trap field (name it so browsers don't autofill: e.g. `website_url_confirm`; must be empty). Export the schema, the inferred type, the stage union `'received'|'sending'|'sent'|'delayed'|'saved'`, and the field limits (the web form will use them).
+2. `apps/api` packages (exact pins, check npm and peer deps first; versions seen 5 Dec in PLAN section 6): express 5, pg 8, zod 4 (via shared), helmet 8, express-rate-limit 8, pino 10, tsx (dev), nodemailer 10 (installed now, used in 7b; it ships its own types). `@types/express` and `@types/pg` matching. No ORM.
+3. **Config** `src/config.ts`: read env (load `.env` with Node's built-in `process.loadEnvFile` if present — no dotenv package), validate with Zod, refuse to start on a missing value. Vars: `DATABASE_URL`, `PORT` (5181), `WEB_ORIGIN` (`http://localhost:5180`), `TICKET_SECRET`, `IP_HMAC_SECRET` (both ≥ 32 chars; generate dev values into `.env` with `openssl rand -hex 32`, never commit them), `RATE_LIMIT_PER_HOUR` (5), `TRUST_PROXY` (default `false`; set at phase 10), `MAIL_TRANSPORT` (`json` in dev/test), `MAIL_OUT_DIR` (`mail-out`), `OWNER_EMAIL` (`souryagupta2005@gmail.com`), `MAIL_FROM`, `VISITOR_ACK` (`false`), `WORKER_IN_SERVER` (`false`). Update `site/.env.example` with every variable and safe placeholder values; add `.env.*` (except `.env.example`) and `mail-out/` to `site/.gitignore`.
+4. **Migrations**: numbered `.sql` files in `apps/api/migrations/` (`001_init.sql` with the two tables of section 5.2 exactly, plus indexes: `email_outbox (status, next_attempt_at)`, `email_outbox (kind, sent_at)`, `contact_messages (created_at)`), and a small runner `src/db/migrate.ts` with a `schema_migrations` table, each file in its own transaction, idempotent. Script: `npm run db:migrate -w @portfolio/api`. Use `gen_random_uuid()` (built into Postgres 13+).
+5. **Server** `src/server.ts` + `src/app.ts` (export `createApp(deps)` so tests can build it without listening): `helmet()`; CORS by hand or the `cors` package (exact pin) with the allow-list `[WEB_ORIGIN]`, methods GET/POST, allowed headers `Content-Type, X-Status-Token`; `express.json({ limit: '10kb' })`; `trust proxy` from config; pino logger with redaction of `name`, `email`, `message`, `company`, and any header named `x-status-token`; a JSON 404 and an error handler that never shows internals.
+6. **Endpoints** exactly as section 5.2:
+   - `GET /api/contact/ticket` → `{ ticket }`: `"<issuedAtMs>.<hmacSha256Hex(issuedAtMs, TICKET_SECRET)>"`.
+   - `POST /api/contact` → validate; trap rules (ticket HMAC valid, age 3 s to 2 h, trap field empty) — **a trap hit returns a normal-looking `202 { id, token }` with a random uuid and random token, stores nothing**; on success, in **one transaction**: insert `contact_messages` (status token: 32 random bytes → base64url returned once; stored as SHA-256 hex; expires in 15 min; `ip_hmac` = HMAC-SHA256 of the client IP with `IP_HMAC_SECRET`; `user_agent` truncated to 300 chars), insert the `owner_notify` outbox row, insert `visitor_ack` only if `VISITOR_ACK` is true; then `NOTIFY email_outbox` (after commit). Return `202 { id, token }`. `400 { errors: { field: message } }` on validation failure (field names only, short safe messages). Rate limit 5/hour per address (`express-rate-limit`, in-memory store, `standardHeaders`), configurable; `429` JSON.
+   - `GET /api/contact/:id/status` with header `X-Status-Token` → `{ stage }` only, `Cache-Control: no-store`, its own limit 120/min. Unknown id, malformed id, wrong token, expired token → the same `404 { error: 'not_found' }`. Compare token hashes with `crypto.timingSafeEqual`. **Stage mapping** (section 5.2 tracker table): derive from the `owner_notify` row: `pending` with attempts 0 → `received`; `sending` → `sending`; `sent` → `sent`; `pending` with attempts > 0 (a retry is scheduled) → `delayed`; `dead` or `cancelled` → `saved`. The client-side timing rules (20 s / 30 s) are the web's job, not the API's.
+   - `GET /api/health` → `{ status: 'ok' | 'degraded' }` only. In 7a: `degraded` if the DB query fails, or if an `owner_notify` row became `dead` in the last 7 days (`dead` rows have no `sent_at`; use `created_at`/`next_attempt_at` or add a `dead_at` column — your choice, explain it). The "sending paused" signal is added in 7b (leave a hook: a module-level flag the worker sets).
+7. Scripts in `apps/api/package.json`: `dev` (tsx watch src/server.ts), `build` (tsc to `dist/`), `start` (node dist/server.js), `db:migrate`, `test`, `typecheck`. Root `npm run ci` must still pass and must include the api tests.
+
+## Tests (Vitest, single worker, against the real `portfolio_test` database)
+
+- Test setup reads `TEST_DATABASE_URL`, **aborts unless `select current_database()` returns `portfolio_test`**, runs migrations, and truncates the two tables between tests.
+- Use `supertest` (exact pin) against `createApp` with a test config (rate limits relaxed except in the rate-limit test; ticket age check controllable by injecting a clock).
+- Cover: schema edges (lengths, trim, bad email, extra unknown fields stripped or rejected — choose and test); ticket valid / forged / too young / too old; trap field filled → 202 and **no rows**; happy path → one message row, one `owner_notify` row, no `visitor_ack` row with the switch off, one row with it on; body > 10 KB → 413 with a JSON body; rate limit → 429 on the 6th request; status: right token → `received`, each mapped stage after updating the outbox row by hand, wrong token / unknown id / malformed id / expired → identical 404; `Cache-Control: no-store`; CORS: allowed origin gets the headers, another origin does not; health ok and degraded (dead row; and a broken DB pool); logs never contain the visitor's email or message (capture pino output in a test).
+
+## Rules
+
+One heavy command at a time; no server left running; no commit; exact pins; read the docs of Express 5, Zod 4, express-rate-limit 8, pino 10 and pg instead of memory (several are new majors). No request to any outside service. Never print secrets.
+
+## Report back (short)
+
+Versions; file list; how `dead` time is tracked; test count and the tail of `npm run ci`; anything in section 5.2 you could not do exactly and why.
+
+## Lockfile warning
+
+`npm install` on this Mac tends to prune the optional `@rolldown/binding-*` entries from `site/package-lock.json`, which breaks the web build. After installing, check that `git diff package-lock.json` only adds entries; if binding entries were removed, restore them from `git show HEAD:package-lock.json`. Then run the root `npm run ci`.
