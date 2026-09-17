@@ -1,0 +1,615 @@
+/* Portfolio design demo. One stylesheet, three looks, no outside requests. */
+
+:root {
+  --pad: max(5vw, 24px);
+  --radius: 20px;
+  --ease-a: cubic-bezier(0.4, 0, 0.1, 1);
+  --ease-b: cubic-bezier(0.35, 0, 0, 1);
+  --t-hero: clamp(24px, 2.5vw, 38px);
+  --t-xl: clamp(42px, 7vw, 108px);
+  --t-l: clamp(27px, 3.1vw, 46px);
+  --t-m: clamp(18px, 1.45vw, 22px);
+  --t-body: 17px;
+  --t-small: 14px;
+}
+
+html[data-look="mint"] {
+  --font: "Avenir Next", "Avenir", "Helvetica Neue", system-ui, sans-serif;
+  --ground: #f2f4ef;
+  --ink: #0f1f1a;
+  --ink-soft: #3d4c47;
+  --field: #b6cbca;
+  --field-soft: #dfe7e3;
+  --accent: #e8a020;
+  --on-accent: #0f1f1a;
+  --dark: #07100d;
+  --dark-panel: #10201b;
+  --on-dark: #f2f4ef;
+  --on-dark-soft: #a9bab4;
+  --window: #10201b;
+}
+html[data-look="night"] {
+  --font: system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --ground: #0b0f0e;
+  --ink: #f3f6f4;
+  --ink-soft: #a7b3ae;
+  --field: #1d2b27;
+  --field-soft: #141d1a;
+  --accent: #7fe3c4;
+  --on-accent: #06110d;
+  --dark: #050807;
+  --dark-panel: #111917;
+  --on-dark: #f3f6f4;
+  --on-dark-soft: #a7b3ae;
+  --window: #121a18;
+}
+html[data-look="signal"] {
+  --font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --ground: #ffffff;
+  --ink: #0a0a0a;
+  --ink-soft: #4a4a4a;
+  --field: #e3e3e3;
+  --field-soft: #f1f1f1;
+  --accent: #ff4f00;
+  --on-accent: #0a0a0a;
+  --dark: #000000;
+  --dark-panel: #141414;
+  --on-dark: #ffffff;
+  --on-dark-soft: #b5b5b5;
+  --window: #0e0e0e;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--dark); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html.rm { scroll-behavior: auto; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+html.locked, html.locked body { overflow: hidden; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; }
+main, footer { position: relative; z-index: 1; }
+
+/* ---------- pills ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 46px; padding: 0 22px;
+  border-radius: 999px;
+  font-size: var(--t-small); font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.4s var(--ease-a), color 0.4s var(--ease-a), transform 0.2s var(--ease-a);
+}
+.pill:active { transform: scale(0.97); }
+.pill-ink { background: var(--ink); color: var(--ground); }
+.pill-ink:hover { background: var(--accent); color: var(--on-accent); }
+.pill-soft { background: var(--field-soft); color: var(--ink); }
+.pill-soft:hover { background: var(--field); }
+.pill-accent { background: var(--accent); color: var(--on-accent); }
+.pill-accent:hover { background: var(--on-dark); color: var(--dark); }
+.pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ---------- header ---------- */
+.top {
+  position: fixed; z-index: 20; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: clamp(18px, 3.2vw, 44px) var(--pad) 0;
+  pointer-events: none;
+  color: var(--ink);
+  transition: color 0.4s var(--ease-a), transform 0.35s var(--ease-a), opacity 0.35s var(--ease-a);
+}
+.top > * { pointer-events: auto; }
+/* the header slides away while the page is scrolled down and comes back on any scroll up (app.js decides);
+   with reduced motion it fades instead */
+.top.away { transform: translateY(calc(-100% - 8px)); }
+html.rm .top.away { transform: none; opacity: 0; }
+html.rm .top.away > * { pointer-events: none; }
+.mark { font-size: clamp(19px, 1.7vw, 26px); font-weight: 600; letter-spacing: 0.01em; text-decoration: none; text-transform: uppercase; }
+.top-actions { display: flex; gap: 12px; position: relative; }
+body.dark-top .top { color: var(--on-dark); }
+body.dark-top .top .pill-ink { background: var(--on-dark); color: var(--dark); }
+body.dark-top .top .pill-ink:hover { background: var(--accent); color: var(--on-accent); }
+body.dark-top .top .pill-soft { background: var(--dark-panel); color: var(--on-dark); }
+
+.menu-card {
+  position: absolute; right: 0; top: 58px; width: min(300px, 78vw);
+  background: var(--ground); color: var(--ink);
+  border-radius: var(--radius); padding: 10px;
+  transform-origin: 100% 0;
+  opacity: 0; transform: translateY(-10px) scale(0.96); pointer-events: none; visibility: hidden;
+  transition: opacity 0.35s var(--ease-a), transform 0.35s var(--ease-a), visibility 0s linear 0.4s;
+}
+html[data-look="night"] .menu-card { background: var(--field); }
+.menu-card.open { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+.menu-card.closing { opacity: 0; transform: translateY(26px) rotate(7deg); transition: opacity 0.4s var(--ease-b), transform 0.4s var(--ease-b), visibility 0s linear 0.4s; }
+.menu-card a {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 14px; border-radius: 12px; text-decoration: none;
+  font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em;
+  transition: background-color 0.2s var(--ease-b), padding-left 0.3s var(--ease-a);
+}
+.menu-card a::after { content: "\2192"; opacity: 0; transform: translateX(-8px); transition: opacity 0.3s var(--ease-a), transform 0.3s var(--ease-a); }
+.menu-card a:hover, .menu-card a:focus-visible { background: var(--field-soft); padding-left: 20px; }
+html[data-look="night"] .menu-card a:hover { background: var(--field-soft); }
+.menu-card a:hover::after, .menu-card a:focus-visible::after { opacity: 1; transform: none; }
+.menu-card .menu-talk { margin-top: 8px; background: var(--ink); color: var(--ground); }
+.menu-card .menu-talk:hover { background: var(--accent); color: var(--on-accent); }
+/* idea 3: step numbers in the menu, and a small amber square on the section the visitor is in */
+.menu-card .menu-hello, .menu-no { display: none; }
+html.steps .menu-card .menu-hello { display: flex; }
+html.steps .menu-no { display: inline; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+html.steps .menu-card a { justify-content: flex-start; gap: 14px; }
+html.steps .menu-card a::after { margin-left: auto; }
+html.steps .menu-card .menu-talk .menu-no { color: inherit; }
+html.steps .menu-card a[aria-current] { background: var(--field-soft); }
+html.steps .menu-card .menu-talk[aria-current] { background: var(--ink); }
+html.steps .menu-card .menu-talk[aria-current]:hover { background: var(--accent); }
+html.steps .menu-card a[aria-current]::after { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--accent); opacity: 1; transform: none; }
+html.steps .menu-card .menu-talk[aria-current]:hover::after { background: var(--on-accent); }
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative; min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column;
+  padding: clamp(18px, 3.2vw, 44px) var(--pad) clamp(18px, 2.4vw, 30px);
+  overflow: hidden;
+}
+.hero > * { position: relative; z-index: 2; }
+.hero-text { margin-left: clamp(0px, 23vw, 340px); max-width: 640px; padding-right: 0; min-height: 120px; }
+.hero h1 { font-size: var(--t-hero); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+.hero-sub { margin-top: 14px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); max-width: 64ch; }
+.hero-window {
+  z-index: 1; flex: 1 1 auto; min-height: 320px; margin-top: clamp(16px, 2vw, 26px);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 200vmax var(--ground);
+}
+.hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: clamp(12px, 1.6vw, 20px); font-size: var(--t-small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.hero-foot .pill { text-transform: none; letter-spacing: 0; }
+.hero-cue { display: flex; align-items: center; gap: 14px; }
+/* idea 7: a tiny scroll hint, a token that slides down a short line three times (under five seconds) and stops at the first scroll */
+.scroll-hint { display: none; position: relative; flex: 0 0 auto; width: 10px; height: 26px; }
+html.js[data-t-hint="on"]:not(.rm) .scroll-hint { display: block; }
+.scroll-hint::before { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--field); }
+.scroll-hint::after { content: ""; position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+.scroll-hint.go::after { animation: hint-slide 1.5s var(--ease-b) 3; }
+@keyframes hint-slide { 0% { transform: translateY(0); opacity: 0; } 18% { opacity: 1; } 72% { transform: translateY(16px); opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+
+/* ---------- idea 3: step numbers above the headings ---------- */
+.step-no { display: none; margin-bottom: clamp(10px, 1.2vw, 16px); font-size: var(--t-small); line-height: 1.2; font-weight: 600; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; }
+.step-no b { font-weight: 600; color: var(--ink); }
+html.steps .step-no { display: block; }
+.hero-cue .step-no { margin: 0; }
+.step-host { position: relative; }
+.step-no.up { position: absolute; left: 0; bottom: 100%; margin-bottom: 10px; } /* above the heading without moving it */
+.contact .step-no { color: var(--on-dark-soft); }
+.contact .step-no b { color: var(--on-dark); }
+/* in the sections that hold the screen the number sits where the header is; on a short window it steps back while the header shows */
+@media (max-height: 839px) {
+  body.pinned .exp-sticky .step-no, body.pinned .run-intro .step-no { transition: opacity 0.35s var(--ease-a); }
+  body.pinned:not(.header-away) .exp-sticky .step-no, body.pinned:not(.header-away) .run-intro .step-no { opacity: 0; }
+}
+
+/* ---------- light sections ---------- */
+.about, .areas, .exp, .work, .skills { background: var(--ground); }
+.sec-pad { padding: clamp(110px, 15vw, 220px) var(--pad) 0; }
+.rise { display: block; overflow: hidden; }
+.rise > span { display: block; }
+html.js:not(.rm) .rise.wait > span { transform: translateY(105%); }
+html.js:not(.rm) .rise > span { transition: transform 0.9s var(--ease-b); }
+html.js:not(.rm) .fade.wait { opacity: 0; transform: translateY(22px); }
+html.js:not(.rm) .fade { transition: opacity 0.8s var(--ease-a), transform 0.8s var(--ease-a); }
+.h-xl { font-size: var(--t-xl); line-height: 1.0; font-weight: 500; letter-spacing: -0.035em; }
+
+/* about */
+.about { position: relative; overflow: hidden; }
+.about-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 90px); align-items: end; margin-top: clamp(26px, 4vw, 60px); }
+.about p.lede { font-size: var(--t-m); line-height: 1.45; max-width: 46ch; }
+/* idea 5: a mint marker stroke behind three phrases. Only a background grows (app.js sets --mk from the scroll);
+   the words keep their colour and are never hidden. Without JavaScript or with reduced motion the stroke is simply there. */
+mark.mk { background: none; color: inherit; }
+html:not([data-marks="off"]) mark.mk { padding: 0.04em 0.2em; margin: 0 -0.2em; border-radius: 6px; background: linear-gradient(var(--field), var(--field)) no-repeat 0 50% / calc(var(--mk, 1) * 100%) 100%; }
+.about .pill { margin-top: 26px; }
+.stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 2vw, 28px); margin-top: clamp(70px, 9vw, 140px); }
+.stat { background: var(--field-soft); border-radius: var(--radius); padding: clamp(18px, 2vw, 28px); }
+.stat b { display: block; font-size: clamp(34px, 4.4vw, 68px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stat > span { display: block; margin-top: 12px; font-size: 15px; color: var(--ink-soft); }
+.ribbon { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ribbon path { fill: none; stroke: var(--accent); stroke-width: 22; stroke-linecap: round; }
+
+/* what I do: four wide rows, a tone step apart */
+.area-rows { display: grid; gap: 6px; margin-top: clamp(30px, 5vw, 70px); }
+.area { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 70px); align-items: start; background: var(--field-soft); border-radius: var(--radius); padding: clamp(22px, 3vw, 44px); transition: background-color 0.4s var(--ease-a); }
+.area:hover { background: var(--field); }
+.area:hover .chip { background: var(--ground); }
+.area h3 { font-size: clamp(28px, 4vw, 62px); line-height: 1.02; font-weight: 500; letter-spacing: -0.03em; }
+.area p { font-size: var(--t-m); line-height: 1.42; max-width: 52ch; }
+
+/* what I do, on a wide screen with a mouse: the section holds the screen and scrolling down moves the row of
+   cards from right to left (app.js sets the section's height and the row's place). Everywhere else, with reduced
+   motion, without JavaScript, or when a card is taller than the screen, it is the list above. */
+.areas-bar { display: none; position: relative; height: 6px; border-radius: 99px; background: var(--field-soft); overflow: hidden; }
+.areas-bar i { position: absolute; inset: 0; border-radius: 99px; background: var(--accent); transform: translateX(-100%); }
+body.pinned .areas[data-view="scroll"]:not(.nofit) { height: 410vh; }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .areas-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 96px 0 clamp(20px, 4vh, 40px); overflow: clip; }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .sec-pad { padding: 0 var(--pad); }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .areas-gap { display: none; }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .h-xl { font-size: min(var(--t-xl), 12vh); }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .area-rows { display: flex; gap: 12px; width: max-content; margin-top: clamp(22px, 4.5vh, 56px); transform-origin: 0 50%; will-change: transform; }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .area { display: flex; flex-direction: column; flex: 0 0 auto; gap: 0; width: clamp(420px, 42vw, 680px); padding: clamp(22px, min(2.8vw, 4.6vh), 40px); }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .area h3 { font-size: clamp(27px, 2.7vw, 42px); line-height: 1.06; text-wrap: balance; }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .area > div { display: flex; flex-direction: column; flex: 1 1 auto; margin-top: clamp(14px, 1.5vw, 22px); }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .area p { max-width: 46ch; }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .area .chips { margin-top: auto; padding-top: clamp(20px, min(2.6vw, 4vh), 38px); }
+body.pinned .areas[data-view="scroll"]:not(.nofit) .areas-bar { display: block; margin-top: clamp(16px, 3vh, 28px); }
+html.js body.pinned .areas[data-view="scroll"]:not(.nofit) .area { transition: opacity 0.7s var(--ease-a), transform 0.9s var(--ease-b), background-color 0.4s var(--ease-a); }
+html.js body.pinned .areas[data-view="scroll"]:not(.nofit) .area.wait { opacity: 0; transform: translateX(clamp(60px, 9vw, 140px)); }
+
+/* idea 2: the five area names on the heading's line, with a soft mint pill on the card that is current.
+   Only in the sideways view; it takes the place of the thin bar. The pill is one background, cut to shape:
+   app.js sets --l and --r from the scroll, so it slides and stretches exactly as far as the cards have moved. */
+.areas-index { display: none; }
+html.js[data-index="on"] body.pinned .areas[data-view="scroll"]:not(.nofit) .areas-head { display: flex; flex-wrap: wrap; align-items: flex-end; align-items: last baseline; justify-content: space-between; gap: clamp(12px, 2vh, 20px) 32px; }
+html.js[data-index="on"] body.pinned .areas[data-view="scroll"]:not(.nofit) .areas-index { display: flex; position: relative; isolation: isolate; }
+html.js[data-index="on"] body.pinned .areas[data-view="scroll"]:not(.nofit) .areas-bar { display: none; }
+.areas-index::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 99px; background: var(--field); clip-path: inset(0 var(--r, 100%) 0 var(--l, 0px) round 99px); }
+.areas-index a { display: block; padding: 10px 16px; border-radius: 99px; font-size: 16px; line-height: 1.25; font-weight: 600; text-decoration: none; white-space: nowrap; color: var(--ink-soft); transition: color 0.4s var(--ease-a); }
+.areas-index li.past a, .areas-index li.cur a, .areas-index a:hover { color: var(--ink); }
+
+/* experience */
+.exp { position: relative; }
+.exp-head { padding: clamp(110px, 15vw, 220px) var(--pad) 0; }
+.exp-role { margin-top: 18px; font-size: var(--t-m); color: var(--ink-soft); }
+body.pinned .exp { height: 560vh; }
+body.pinned .exp-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 96px var(--pad) 40px; overflow: hidden; }
+body.pinned .exp-head { padding: 0; }
+.track { position: relative; margin: clamp(26px, 4vh, 54px) 0 clamp(22px, 4vh, 50px); height: 74px; }
+.track-bar { position: absolute; left: 0; right: 0; top: 14px; height: 10px; border-radius: 99px; background: var(--field-soft); overflow: hidden; }
+.track-fill { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); border-radius: 99px; }
+.gates { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+.gate { position: relative; text-align: left; font-size: 15px; font-weight: 600; color: var(--ink-soft); padding-top: 44px; transition: color 0.4s var(--ease-a); }
+.gate::before { content: ""; position: absolute; left: 0; top: 5px; width: 28px; height: 28px; border-radius: 50%; background: var(--field); transition: background-color 0.4s var(--ease-a), transform 0.4s var(--ease-a); }
+.gate.passed::before { background: var(--accent); }
+.gate.on { color: var(--ink); }
+.gate.on::before { transform: scale(1.25); background: var(--ink); }
+.token-dot { position: absolute; top: 0; left: 0; width: 38px; height: 38px; margin-left: -5px; border-radius: 12px; background: var(--ink); transform: translate3d(0, 0, 0) rotate(0deg); will-change: transform; }
+.token-dot::after { content: ""; position: absolute; left: 9px; right: 9px; top: 12px; height: 5px; border-radius: 3px; background: var(--accent); box-shadow: 0 9px 0 var(--ground); }
+html[data-look="night"] .token-dot { background: var(--accent); }
+html[data-look="night"] .token-dot::after { background: var(--on-accent); box-shadow: 0 9px 0 var(--on-accent); }
+.stories { position: relative; min-height: min(46vh, 420px); }
+.story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 70px); align-items: start; }
+.story-panel { background: var(--field-soft); border-radius: var(--radius); padding: clamp(20px, 2.4vw, 36px); }
+body.pinned .story { position: absolute; inset: 0; opacity: 0; transform: translateY(26px); pointer-events: none; transition: opacity 0.5s var(--ease-a), transform 0.5s var(--ease-a); }
+body.pinned .story.on { opacity: 1; transform: none; pointer-events: auto; }
+.story h3 { font-size: clamp(28px, 4vw, 62px); line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; text-wrap: balance; }
+.story p { font-size: var(--t-m); line-height: 1.45; max-width: 48ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chip { background: var(--ground); border-radius: 99px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+body.stacked .track { display: none; }
+body.stacked .stories { padding: 0 var(--pad); margin-top: 44px; }
+body.stacked .story { padding: 34px 0; grid-template-columns: 1fr; gap: 14px; }
+body.stacked .story + .story { margin-top: 12px; }
+
+/* projects */
+.work-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; }
+.work-head > p { max-width: 30ch; font-size: var(--t-m); line-height: 1.35; color: var(--ink-soft); text-align: right; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(26px, 3.4vw, 54px) clamp(18px, 2.2vw, 34px); margin-top: clamp(34px, 5vw, 70px); }
+.card { display: block; text-decoration: none; text-align: left; width: 100%; }
+.card.wide { grid-column: 1 / -1; }
+.card-pic { position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius); overflow: hidden; background: var(--field); will-change: transform; }
+.card.wide .card-pic { aspect-ratio: 16 / 6.4; }
+.card-pic svg { display: block; width: 100%; height: 100%; transition: transform 0.9s var(--ease-b); }
+.card:hover .card-pic svg, .card:focus-visible .card-pic svg { transform: scale(1.045); }
+.card-tags { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.card-no { display: none; flex: 0 0 auto; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; white-space: nowrap; } /* idea 7: 01 / 03 */
+html[data-t-num="on"] .card-no { display: block; }
+.card-title { display: flex; align-items: center; margin-top: 4px; font-size: var(--t-l); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.card-title::before { content: "\2192"; display: inline-block; width: 0; opacity: 0; overflow: hidden; transition: width 0.4s var(--ease-a), opacity 0.4s var(--ease-a); }
+.card:hover .card-title::before, .card:focus-visible .card-title::before { width: 1.25em; opacity: 1; }
+.ph-note { position: absolute; left: 14px; bottom: 12px; background: var(--ground); color: var(--ink); border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 600; }
+
+/* skills */
+.skills { padding-bottom: clamp(110px, 15vw, 220px); }
+.skills-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 6vw, 110px); margin-top: clamp(30px, 5vw, 70px); }
+.skill-rows { display: grid; gap: 4px; }
+.skill-row { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 16px 20px; border-radius: 14px; background: var(--field-soft); }
+.skill-row dt { font-weight: 600; font-size: 15px; color: var(--ink-soft); }
+.skill-row dd { margin: 0; font-size: var(--t-m); line-height: 1.35; }
+.study { display: grid; gap: 22px; align-content: start; }
+.study h3 { font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.study p, .study li { font-size: var(--t-m); line-height: 1.35; }
+.study li + li { margin-top: 8px; }
+.study a { text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.study a:hover { color: var(--accent); }
+
+/* ---------- the run ---------- */
+.run { position: relative; height: 620vh; }
+.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.run-intro { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); top: clamp(96px, 14vh, 160px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: start; }
+.run-intro > p { font-size: var(--t-m); max-width: 40ch; justify-self: end; margin-top: 12px; }
+.laptop-wrap { position: absolute; z-index: 2; left: 50%; top: 62%; width: min(56vw, 88vh); aspect-ratio: 16 / 10; transform: translate(-50%, -50%); }
+.laptop { position: absolute; inset: 0; border-radius: 22px; border: 12px solid #15181a; box-shadow: 0 0 0 300vmax var(--ground); transform-origin: 50% 50%; will-change: transform; }
+.laptop-screen { position: absolute; inset: 0; border-radius: 10px; }
+.run-lines { position: absolute; z-index: 3; inset: 0; display: grid; place-content: center; text-align: center; color: var(--on-dark); font-size: clamp(22px, 3.3vw, 52px); font-weight: 500; line-height: 1.16; text-transform: uppercase; letter-spacing: 0.01em; opacity: 0; pointer-events: none; will-change: transform, opacity, word-spacing; }
+.run-lines span { display: block; white-space: nowrap; }
+.run-gate { position: absolute; z-index: 3; left: var(--pad); bottom: clamp(26px, 6vh, 60px); color: var(--on-dark); background: var(--dark-panel); border-radius: 99px; padding: 10px 20px; font-size: var(--t-m); font-weight: 600; opacity: 0; transition: opacity 0.4s var(--ease-a); }
+.run-gate b { color: var(--accent); font-weight: 600; }
+/* idea 1: the job log. It stands where the gate pill stood. The four words are always whole in the page;
+   on the line being written a mask shows the letters reached so far (app.js sets --w from the scroll). */
+.run-log { display: none; position: absolute; z-index: 3; left: var(--pad); bottom: clamp(26px, 6vh, 60px); margin: 0; padding: 12px 26px 12px 16px; border-radius: var(--radius); background: var(--dark-panel); color: var(--on-dark); font-size: var(--t-m); line-height: 1.2; font-weight: 600; opacity: 0; transition: opacity 0.4s var(--ease-a); }
+html.js[data-log="on"] .run-log { display: block; }
+html.js[data-log="on"] .run-gate { display: none; }
+.run-log.on { opacity: 1; }
+.run-log li { display: grid; grid-template-columns: 20px auto; align-items: center; justify-content: start; column-gap: 10px; min-height: 1.72em; color: var(--on-dark-soft); transition: color 0.3s var(--ease-a); }
+.run-log li.cur, .run-log li.done { color: var(--on-dark); }
+.run-log .lg-i { display: grid; width: 20px; height: 20px; color: var(--accent); }
+.run-log svg { grid-area: 1 / 1; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0.4); transition: opacity 0.25s var(--ease-a), transform 0.35s var(--ease-b); }
+.run-log li.cur .lg-go, .run-log li.done .lg-tick { opacity: 1; transform: none; }
+.run-log .lg-w { position: relative; white-space: nowrap; }
+.run-log .lg-t { display: inline-block; }
+.run-log li.cur .lg-t { clip-path: inset(-0.2em calc(100% - var(--w, 0px)) -0.2em -0.1em); }
+.run-log .lg-w::after { content: ""; position: absolute; left: var(--w, 0px); top: 0.04em; bottom: 0.04em; width: 3px; margin-left: 3px; border-radius: 2px; background: var(--accent); opacity: 0; }
+.run-log li.cur .lg-w::after { opacity: 1; }
+html.rm .run, body.still-run .run { height: auto; }
+html.rm .stage { position: relative; height: auto; min-height: 100vh; display: grid; place-content: center; padding: 120px var(--pad); }
+html.rm .run-intro, html.rm .laptop-wrap, html.rm .run-gate { display: none; }
+html.rm .run-lines { position: relative; opacity: 1; }
+html.rm .run-log { opacity: 1; }
+
+/* ---------- contact ---------- */
+.contact { position: relative; color: var(--on-dark); min-height: 100vh; padding: clamp(110px, 16vh, 190px) var(--pad) clamp(60px, 9vh, 110px); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(26px, 5vw, 80px); align-items: start; }
+.contact h2 { color: var(--on-dark); }
+.contact-sub { margin-top: 20px; font-size: var(--t-m); color: var(--on-dark-soft); max-width: 30ch; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.contact-links a { background: var(--dark-panel); color: var(--on-dark); }
+.contact-links a:hover { background: var(--accent); color: var(--on-accent); }
+/* idea 6: the email pill shows the address; one press copies it and the label rolls to "Copied" for two seconds */
+.pill-copy .cp-a, .pill-copy .cp-b { display: none; }
+html.js[data-copy="on"] .pill-copy { display: inline-grid; align-items: center; justify-items: center; overflow: hidden; }
+html.js[data-copy="on"] .pill-copy .cp-plain { display: none; }
+html.js[data-copy="on"] .pill-copy .cp-a, html.js[data-copy="on"] .pill-copy .cp-b { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 10px; transition: transform 0.35s var(--ease-a), opacity 0.25s var(--ease-a); }
+.pill-copy .cp-b { opacity: 0; transform: translateY(130%); }
+.pill-copy.copied .cp-a { opacity: 0; transform: translateY(-130%); }
+.pill-copy.copied .cp-b { opacity: 1; transform: none; }
+.contact-links a.pill-copy.copied { background: var(--accent); color: var(--on-accent); }
+/* on a wide screen the links must stay on one row (a second row would reach the avatar on a short window), so the
+   pill keeps its word and gains the copy sign; in one column, where the links wrap anyway, it shows the address */
+.pill-copy .cp-addr { display: none; }
+@media (max-width: 900px) { .pill-copy .cp-word { display: none; } .pill-copy .cp-addr { display: inline; } }
+.cp-ic { flex: 0 0 auto; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cp-b .cp-ic { stroke-width: 2.3; }
+html.rm .pill-copy .cp-a, html.rm .pill-copy .cp-b { transform: none; transition: opacity 0.2s var(--ease-a); }
+.form-card { background: var(--dark-panel); border-radius: var(--radius); padding: clamp(20px, 2.6vw, 36px); }
+.field { display: block; margin-bottom: 16px; }
+.field span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 7px; color: var(--on-dark-soft); }
+.field input, .field textarea { width: 100%; font: inherit; font-size: 17px; color: var(--on-dark); background: var(--dark); border: 2px solid transparent; border-radius: 12px; padding: 13px 15px; transition: border-color 0.2s var(--ease-a); }
+.field textarea { min-height: 128px; resize: vertical; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+.field.bad input, .field.bad textarea { border-color: #ff6b57; }
+.field .err { display: none; margin-top: 6px; font-size: 14px; color: #ff9a8a; font-weight: 500; }
+.field.bad .err { display: block; }
+.form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+.privacy { font-size: 13px; color: var(--on-dark-soft); max-width: 36ch; }
+.tracker { display: none; }
+.form-card.sent form { display: none; }
+.form-card.sent .tracker { display: block; }
+.tracker h3 { font-size: var(--t-l); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+.tracker-line { position: relative; margin: 34px 6px 14px; height: 10px; border-radius: 99px; background: var(--dark); }
+.tracker-fill { position: absolute; inset: 0; border-radius: 99px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.7s var(--ease-a); }
+.tracker-token { position: absolute; top: -13px; left: 0; width: 36px; height: 36px; margin-left: -18px; border-radius: 11px; background: var(--on-dark); transition: left 0.7s var(--ease-a), transform 0.7s var(--ease-a), background-color 0.4s; }
+.tracker-steps { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 15px; font-weight: 600; color: var(--on-dark-soft); }
+.tracker-steps li:nth-child(2) { text-align: center; }
+.tracker-steps li:nth-child(3) { text-align: right; }
+.tracker-steps li.on { color: var(--on-dark); }
+.tracker-msg { margin-top: 22px; font-size: var(--t-m); min-height: 3em; }
+.tracker-msg a { color: var(--accent); }
+.tracker .pill { margin-top: 16px; }
+
+/* ---------- footer ---------- */
+footer { color: var(--on-dark-soft); background: var(--dark); padding: 34px var(--pad) 110px; display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: center; justify-content: space-between; font-size: 15px; }
+footer .foot-name { font-size: clamp(54px, 13vw, 210px); line-height: 0.9; font-weight: 500; letter-spacing: -0.045em; color: var(--on-dark); flex-basis: 100%; margin-bottom: 26px; text-transform: uppercase; }
+/* idea 4: the name fills in over the last stretch of the page. One copy of the name: the fill is a background
+   shown through the letters (app.js sets --fp from the scroll). Lit from the start without JavaScript,
+   with reduced motion, or where a browser cannot clip a background to text. */
+footer .foot-name { --foot-dim: #2a3835; }
+@supports (color: color-mix(in srgb, red, blue)) { footer .foot-name { --foot-dim: color-mix(in srgb, var(--field) 20%, var(--dark)); } }
+.fn-text { display: inline-block; }
+.foot-token { display: none; }
+html[data-foot="on"] .foot-token { display: inline-block; position: relative; width: max(18px, 0.2em); height: max(18px, 0.2em); margin-left: max(6px, 0.07em); border-radius: 30%; background: var(--accent); color: var(--on-accent); }
+.foot-token svg { position: absolute; left: 16%; top: 16%; width: 68%; height: 68%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  html.js[data-foot="on"]:not(.rm) .fn-text {
+    --edge: max(3px, 0.028em);
+    color: transparent;
+    background: linear-gradient(90deg, var(--on-dark) calc(var(--fp, 110%) - var(--edge)), var(--accent) calc(var(--fp, 110%) - var(--edge)), var(--accent) var(--fp, 110%), var(--foot-dim) var(--fp, 110%));
+    -webkit-background-clip: text; background-clip: text;
+  }
+  html.js[data-foot="on"]:not(.rm) .foot-token { opacity: 0; transform: translateY(-0.34em) rotate(-100deg) scale(0.7); transition: opacity 0.25s var(--ease-a), transform 0.6s var(--ease-b); }
+  html.js[data-foot="on"]:not(.rm) .foot-name.done .foot-token { opacity: 1; transform: none; }
+}
+/* idea 7: the local time, written by app.js once a minute */
+.foot-time { display: none; font-variant-numeric: tabular-nums; }
+html.js[data-t-time="on"] .foot-time { display: inline; }
+footer a { text-underline-offset: 4px; }
+footer a:hover { color: var(--accent); }
+
+/* ---------- the background of the light sections (Demo controls "Background": Plain / A / B / C) ---------- */
+/* Plain is the approved flat ground. The three options live on the ground and under all content, from About to Skills.
+   They fade to the flat ground at the top and the bottom, so the hero window and the laptop keep their one-colour masks.
+   Only transforms change while scrolling (app.js); with reduced motion and on phones the layers stand still. */
+.bg, .bg-a, .bg-b { display: none; }
+html.js[data-bg="a"] .light, html.js[data-bg="b"] .light, html.js[data-bg="c"] .light { position: relative; isolation: isolate; background: var(--ground); }
+html.js[data-bg="a"] .light > section, html.js[data-bg="b"] .light > section, html.js[data-bg="c"] .light > section { background: transparent; }
+html.js[data-bg="a"] .bg, html.js[data-bg="b"] .bg { display: block; position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+html[data-bg="a"] .bg-a, html[data-bg="b"] .bg-b { display: block; position: absolute; inset: 0; }
+
+/* A, daylight: large, very soft fields of mint and warm light. Each is a small soft disc, scaled up (app.js places it),
+   so it costs little to draw; it moves slower than the page, and a little sideways, as the page scrolls. */
+html { --bg-mint: rgba(92, 190, 176, 0.11); --bg-warm: rgba(246, 168, 34, 0.14); }
+.bg-a i { position: absolute; left: 0; top: 0; width: 300px; height: 300px; border-radius: 50%; transform: translate3d(-400px, -400px, 0); transform-origin: 50% 50%; will-change: transform; background: radial-gradient(closest-side, var(--c) 0, var(--c) 18%, transparent 100%); }
+.bg-a .f-mint { --c: var(--bg-mint); }
+.bg-a .f-warm { --c: var(--bg-warm); }
+
+/* B, paper: a fine grain over the whole ground (one small noise tile), and between two sections a field of dots that
+   slides at half the page's speed and fades out before it reaches any text. */
+.bg-grain { position: absolute; inset: 0; opacity: var(--grain, 0.26); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .12 0 0 0 0 .1 0 0 0 .9 -.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px; }
+/* the grain and anything else in B fade to the flat ground at the top and the bottom of the light sections */
+.bg-b::before, .bg-b::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; height: 60vh; }
+.bg-b::before { top: 0; background: linear-gradient(to bottom, var(--ground), transparent); }
+.bg-b::after { bottom: 0; background: linear-gradient(to top, var(--ground), transparent); }
+.bg-band { --band: clamp(220px, 30vw, 430px); position: absolute; left: 0; right: 0; top: -9999px; height: var(--band); overflow: hidden; }
+.bg-band i { position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 24px); will-change: transform; background: radial-gradient(circle at 12px 12px, var(--field) 0, var(--field) 1.3px, transparent 1.9px) 0 0 / 24px 24px; }
+.bg-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--ground), transparent 40%, transparent 60%, var(--ground)); }
+
+/* C, rooms: each section has its own close tint of the ground, about as light, a little warmer or cooler: About warm,
+   What I do mint, Experience sand, Projects cool, Skills the plain paper again. One tint eases into the next across
+   the line between two sections. It is one still gradient on the ground (app.js only tells it where the four lines
+   are: --y1 to --y4), so nothing is drawn again while scrolling. It starts and ends on the flat ground. */
+html { --room-warm: color-mix(in srgb, var(--accent) 4%, var(--ground)); --room-mint: color-mix(in srgb, var(--field) 22%, var(--ground)); --room-sand: color-mix(in srgb, var(--accent) 2%, var(--ground)); --room-cool: color-mix(in srgb, var(--field) 30%, var(--ground)); --seam: clamp(260px, 55vh, 560px); }
+html[data-look="mint"] { --room-warm: #f7f2e6; --room-mint: #eaf4f0; --room-sand: #f4f3e7; --room-cool: #e9f2f4; }
+html.js[data-bg="c"] .light {
+  --half: calc(var(--seam) / 2);
+  background: linear-gradient(to bottom, var(--ground) 0, var(--room-warm) var(--seam),
+    var(--room-warm) calc(var(--y1, 10%) - var(--half)), var(--room-mint) calc(var(--y1, 10%) + var(--half)),
+    var(--room-mint) calc(var(--y2, 38%) - var(--half)), var(--room-sand) calc(var(--y2, 38%) + var(--half)),
+    var(--room-sand) calc(var(--y3, 76%) - var(--half)), var(--room-cool) calc(var(--y3, 76%) + var(--half)),
+    var(--room-cool) calc(var(--y4, 90%) - var(--half)), var(--ground) calc(var(--y4, 90%) + var(--half)));
+}
+
+@media (max-width: 900px) {
+  /* phones get a lighter version: every second field, and nothing moves */
+  .bg-a i:nth-child(even) { display: none; }
+}
+
+/* ---------- idea 3: the step rail ---------- */
+/* Wide screens with a mouse: a thin line in the right margin, a dot for each of the eight sections, and a small job
+   token that rides down it with the scroll. Phones, touch and reduced motion: a thin line along the top edge instead.
+   app.js moves one thing per frame. Nothing here can be pressed or focused. */
+.rail, .topline { display: none; pointer-events: none; }
+html.js[data-rail="rail"] body.pinned .rail { display: block; }
+html.js[data-rail="rail"] body.stacked .topline { display: block; }
+.rail { --len: clamp(220px, 42vh, 380px); --rail-line: var(--field); --rail-tok: var(--ink); --rail-cut: var(--ground); position: fixed; z-index: 15; right: calc(var(--pad) / 2); top: 50%; width: 0; height: var(--len); margin-top: calc(var(--len) / -2); }
+.rail.dark { --rail-line: rgba(242, 244, 239, 0.34); --rail-tok: var(--on-dark); --rail-cut: var(--dark); }
+.rail-line { position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--rail-line); overflow: hidden; transition: background-color 0.4s var(--ease-a); }
+.rail-line i { position: absolute; inset: 0; background: var(--accent); transform-origin: 50% 0; transform: scaleY(0); }
+.rail-dots li { position: absolute; left: -3px; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--rail-line); transition: background-color 0.4s var(--ease-a); }
+.rail-dots li.past { background: var(--accent); }
+.rail-token { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 5px; background: var(--rail-tok); will-change: transform; transition: background-color 0.4s var(--ease-a); }
+.rail-token::after { content: ""; position: absolute; left: 4px; right: 4px; top: 5px; height: 2px; border-radius: 1px; background: var(--accent); box-shadow: 0 4px 0 var(--rail-cut); }
+.rail-label { position: absolute; right: 26px; top: 50%; margin-top: -15px; height: 30px; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 99px; background: var(--rail-tok); color: var(--rail-cut); font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateX(10px) scale(0.92); transform-origin: 100% 50%; transition: opacity 0.3s var(--ease-b), transform 0.4s var(--ease-b), background-color 0.4s var(--ease-a), color 0.4s var(--ease-a); }
+.rail-label b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.rail.dark .rail-label b { color: inherit; }
+.rail-label.on { opacity: 1; transform: none; transition: opacity 0.3s var(--ease-a), transform 0.35s var(--ease-a), background-color 0.4s var(--ease-a), color 0.4s var(--ease-a); }
+.topline { position: fixed; z-index: 21; left: 0; right: 0; top: 0; height: 3px; }
+.topline i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+html[data-look="night"] .rail-token::after { background: var(--on-accent); }
+
+/* ---------- loader ---------- */
+#loader { position: fixed; inset: 0; z-index: 60; background: var(--dark); color: var(--on-dark); display: grid; place-items: center; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+#loader.out { transition: clip-path 0.55s var(--ease-b); clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+#loader .bar { width: 120px; height: 12px; border-radius: 4px; background: var(--dark-panel); overflow: hidden; }
+#loader .bar i { display: block; height: 100%; background: var(--on-dark); transform-origin: 0 50%; transform: scaleX(0); }
+#loader .count { position: absolute; left: var(--pad); bottom: 30px; font-size: clamp(38px, 5vw, 70px); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+html.rm #loader, html.noload #loader { display: none; }
+
+/* ---------- project page ---------- */
+.fly { position: fixed; z-index: 40; overflow: hidden; border-radius: var(--radius); background: var(--field); will-change: transform, left, top, width, height; }
+.fly svg { width: 100%; height: 100%; display: block; }
+.overlay { position: fixed; inset: 0; z-index: 45; overflow-y: auto; background: var(--ground); color: var(--ink); opacity: 0; visibility: hidden; transition: opacity 0.45s var(--ease-a), visibility 0s linear 0.45s; }
+.overlay.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+.overlay-in { padding: clamp(92px, 12vw, 150px) var(--pad) 120px; max-width: 1500px; margin: 0 auto; }
+.back { position: fixed; z-index: 46; left: var(--pad); top: clamp(18px, 3.2vw, 44px); }
+/* idea 7: the key that also closes the page, shown where there is a keyboard */
+.back .key { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-t-esc="on"] .back .key { display: inline-block; margin-right: -6px; padding: 5px 7px; border-radius: 6px; font: inherit; font-size: 12px; line-height: 1; background: color-mix(in srgb, currentColor 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 34%, transparent); }
+}
+.pp-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(26px, 5vw, 90px); margin-top: clamp(26px, 4vw, 60px); align-items: start; }
+.pp-pic { border-radius: var(--radius); overflow: hidden; background: var(--field); aspect-ratio: 16 / 10; position: relative; }
+.pp-pic svg { width: 100%; height: 100%; display: block; }
+.pp-block + .pp-block { margin-top: 30px; }
+.pp-block h3 { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-bottom: 8px; }
+.pp-block p, .pp-block li { font-size: var(--t-m); line-height: 1.42; }
+.pp-block li + li { margin-top: 10px; }
+.pp-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.why p, .why li { font-size: var(--t-m); line-height: 1.5; max-width: 62ch; }
+.why h3 { font-size: var(--t-l); font-weight: 500; letter-spacing: -0.02em; margin: 54px 0 14px; }
+.why li { padding-left: 26px; position: relative; }
+.why li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+.why li + li { margin-top: 10px; }
+
+/* ---------- demo bar (not part of the design) ---------- */
+#demoBar { position: fixed; z-index: 80; left: 12px; bottom: 12px; font: 600 12px/1.2 system-ui, sans-serif; color: #111; }
+#demoBar .db-toggle { background: #ffe14d; color: #111; border-radius: 8px; padding: 9px 12px; }
+#demoBar .db-panel { display: none; margin-bottom: 8px; background: #fffbe0; border-radius: 10px; padding: 12px; width: min(350px, calc(100vw - 24px)); max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); overflow-y: auto; }
+#demoBar.open .db-panel { display: block; }
+#demoBar .db-row { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+#demoBar .db-row > span { color: #555; }
+#demoBar .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+#demoBar .seg button { background: #efe6a8; border-radius: 6px; padding: 6px 8px; }
+#demoBar .seg button[aria-pressed="true"] { background: #111; color: #fff; }
+#demoBar .db-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 8px; padding-top: 10px; border-top: 2px solid #efe6a8; font-size: 12px; }
+#demoBar .db-idea { grid-template-columns: 96px 1fr; }
+#demoBar .db-note { color: #555; font-weight: 500; line-height: 1.35; margin-top: 6px; }
+#demoBar .db-link { display: inline-block; margin-top: 8px; text-decoration: underline; }
+html.nobar #demoBar { display: none; }
+
+/* ---------- phone and narrow ---------- */
+@media (max-width: 900px) {
+  .hero-text { margin-left: 0; margin-top: 62px; min-height: 0; }
+  .top-actions .pill-ink { display: none; }
+  .about-grid, .skills-grid, .pp-grid, .contact, .area { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .work-head { display: block; }
+  .work-head > p { text-align: left; margin-top: 14px; }
+  .cards { grid-template-columns: 1fr; }
+  .card.wide .card-pic { aspect-ratio: 16 / 10; }
+  .skill-row { grid-template-columns: 1fr; gap: 4px; }
+  .run-intro { grid-template-columns: 1fr; gap: 6px; top: 88px; }
+  .run-intro > p { justify-self: start; }
+  .laptop-wrap { width: 84vw; top: 68%; }
+  .contact { padding-top: 46vh; }
+  .ribbon path { stroke-width: 34; stroke: var(--field-soft); }
+}
+@media (max-width: 520px) {
+  :root { --t-xl: clamp(40px, 12.4vw, 60px); }
+  .hero-cue .cue-text, .hero-cue .scroll-hint { display: none !important; }
+  .hero-cue { order: 2; margin-left: auto; }
+  .hero-foot { justify-content: flex-start; }
+  /* the job log is one line here, as the pill was: the word being written, then the same word ticked */
+  .run-log { padding: 8px 20px 8px 14px; border-radius: 99px; }
+  html:not(.rm) .run-log li:not(.show) { display: none; }
+}
+
+/* ---------- LOOP (demo, 5 Dec): the background that loops behind the whole page ---------- */
+/* While a loop is on (app.js and loop.js put .loop-on on <html>; never with the Still tier, without 3D or without
+   JavaScript) the canvas behind the page paints the grounds and the loop on them, so the page's own grounds step aside:
+   the hero's mask (the canvas rounds the window's corners itself), the light sections and the footer. The laptop's page
+   in the run keeps its mask: the loop is gone before it comes up. Backgrounds B and C are grounds of their own and
+   stay, so there the loop shows only in the hero, the contact scene and the footer. */
+html.loop-on .hero-window { box-shadow: none; }
+html.loop-on[data-bg="plain"] .about, html.loop-on[data-bg="plain"] .areas, html.loop-on[data-bg="plain"] .exp, html.loop-on[data-bg="plain"] .work, html.loop-on[data-bg="plain"] .skills { background: transparent; }
+html.loop-on.js[data-bg="a"][data-loop] .light { background: transparent; }
+html.loop-on footer { background: transparent; }
+/* ---------- end LOOP ---------- */
+/* LOOP and the daylight glows (Background A): the Swarm, the Pipeline and the Planet sit under the glows as they are.
+   The Tunnel reads as depth only on a calm, even ground, so with it the glows run at half strength. */
+html.loop-on[data-loop="tunnel"] { --bg-mint: rgba(92, 190, 176, 0.055); --bg-warm: rgba(246, 168, 34, 0.07); }
+/* GLASS (demo, 5 Dec): the pane of glass that breaks at the end of the run needs half a screen more of scrolling.
+   scene.js sets data-glass (never with the Still tier); app.js stretches the run's progress to match. */
+html[data-glass="on"]:not(.rm) .run { height: 670vh; }
+/* GLASS LOOK (demo, 6 Dec): the two new directions take a full screen more than the run without glass (glass.js GLASS_LOOKS) */
+html[data-glass="on"][data-glass-look="a"]:not(.rm) .run, html[data-glass="on"][data-glass-look="b"]:not(.rm) .run { height: 720vh; }
+/* COMPANION (demo, 5 Dec): the small avatar stands in the left margin, on the bottom edge. The canvas paints the
+   grounds for it (html.loop-on above). Only the demo's own yellow button was in its way: it steps to the right. */
+html.companion-on #demoBar { left: calc(max(5vw, 24px) + 8px); }

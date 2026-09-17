@@ -1,0 +1,383 @@
+/* ---------- 5 Dec, second round of design options (this file belongs to extras.js) ----------
+   project pages, Projects A / B, Skills A / B, module maps, the custom cursor and the hero counter.
+   Every option has a switch in Demo controls; "Current" is the approved look and is not changed here.
+   Only transforms, opacity and stroke-dashoffset move. */
+
+/* ================= project cards: the parts the new views add (hidden in the approved view) ================= */
+.pj-stage, .pj-left, .pj-list { display: contents; }
+.pj-count, .pj-frame, .pj-maps, .pj-words, .card-what, .card-cue, .card-chips { display: none; }
+.card-no b { font-weight: inherit; }
+.card-no i { font-style: normal; }
+
+/* the shared picture frame of A and B: the four pictures lie on top of each other; the scroll slides the next one up
+   over the one before, and the picture inside moves a little slower than its edge (extras.js sets the transforms) */
+.pj-view { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--field-soft); cursor: pointer; }
+.pj-layer { position: absolute; inset: 0; overflow: hidden; background: var(--field); will-change: transform; transform: translate3d(0, 100%, 0); }
+.pj-art { position: absolute; inset: 0; will-change: transform; }
+.pj-art svg { display: block; width: 100%; height: 100%; }
+.pj-view .ph-note { z-index: 2; }
+.pj-cap { display: none; }
+
+/* ---------- Projects A, "Reel": the section holds the screen and shows one project at a time ---------- */
+.work[data-mode="reel"] .cards { display: block; margin-top: clamp(20px, 3vw, 40px); }
+.work[data-mode="reel"] .pj-stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: clamp(28px, 4.5vw, 84px); align-items: center; padding: 96px 0 clamp(24px, 4vh, 44px); }
+.work[data-mode="reel"] .pj-left { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.work[data-mode="reel"] .pj-count { display: flex; align-items: baseline; gap: 0.1em; font-size: clamp(84px, min(11vw, 18vh), 184px); line-height: 1; font-weight: 500; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.pj-digits { display: block; height: 1em; margin: -0.08em 0 -0.06em; overflow: hidden; }
+.pj-strip { display: block; will-change: transform; }
+.pj-strip b { display: block; height: 1em; font-weight: inherit; }
+.pj-of { font-size: max(15px, 0.13em); line-height: 1; font-weight: 600; letter-spacing: 0.03em; color: var(--ink-soft); white-space: nowrap; }
+.work[data-mode="reel"] .pj-list { display: grid; margin-top: clamp(14px, 2.6vh, 30px); }
+.work[data-mode="reel"] .card { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; width: auto; opacity: 0; transform: translateY(26px); pointer-events: none; transition: opacity 0.45s var(--ease-a), transform 0.45s var(--ease-a); }
+.work[data-mode="reel"] .card.on { opacity: 1; transform: none; pointer-events: auto; }
+.work[data-mode="reel"] .card-pic, .work[data-mode="reel"] .card-tags { display: none; }
+.work[data-mode="reel"] .card-chips, .work[data-mode="chapters"] .card-chips { display: flex; flex-wrap: wrap; gap: 8px; order: 3; margin-top: clamp(12px, 2vh, 20px); }
+.work .card-chips .chip { background: var(--field-soft); }
+.work[data-mode="reel"] .card-title { order: 1; margin: 0; font-size: clamp(30px, 3.5vw, 56px); line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+.work[data-mode="reel"] .card-what { display: block; order: 2; margin-top: clamp(10px, 1.6vh, 16px); font-size: var(--t-m); line-height: 1.42; max-width: 38ch; }
+.work[data-mode="reel"] .pj-frame { display: block; justify-self: end; width: min(100%, calc((100vh - 96px - clamp(24px, 4vh, 44px)) * 4 / 3)); }
+.work[data-mode="reel"] .pj-view { aspect-ratio: 4 / 3; }
+
+/* ---------- Projects B, "Chapters": each project holds the whole screen for a moment ---------- */
+/* Left: its number, a very large title, its line, its technology, the way in. Right: its module map on a dark panel,
+   played by the scroll: a job token goes from box to box and each box it reaches lights up and stays lit.
+   Behind: a huge outlined word that moves a quarter as far as the page. */
+.work[data-mode="chapters"] .cards { display: block; margin-top: clamp(20px, 3vw, 40px); }
+.work[data-mode="chapters"] .pj-stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: clamp(26px, 3.6vw, 64px); align-items: center; padding: 96px 0 clamp(24px, 4vh, 44px); }
+.work[data-mode="chapters"] .pj-words { display: block; position: absolute; z-index: 0; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); top: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+.pj-words span { position: absolute; left: 4vw; bottom: 1vh; font-size: clamp(170px, 27vw, 470px); line-height: 0.8; font-weight: 600; letter-spacing: -0.05em; white-space: nowrap; color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--field) 62%, var(--ground)); opacity: 0; transition: opacity 0.6s var(--ease-a); will-change: transform; }
+.pj-words span.on { opacity: 1; }
+.work[data-mode="chapters"] .pj-left { position: relative; z-index: 1; display: block; min-width: 0; }
+.work[data-mode="chapters"] .pj-list { display: grid; }
+.work[data-mode="chapters"] .card { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; width: auto; opacity: 0; transform: translateY(30px); pointer-events: none; transition: opacity 0.45s var(--ease-a), transform 0.5s var(--ease-a); }
+.work[data-mode="chapters"] .card.on { opacity: 1; transform: none; pointer-events: auto; }
+.work[data-mode="chapters"] .card-pic, .work[data-mode="chapters"] .card-tech { display: none; }
+.work[data-mode="chapters"] .card-tags { display: contents; }
+.work[data-mode="chapters"] .card-no { display: block; order: 0; font-size: var(--t-small); font-weight: 600; letter-spacing: 0.03em; color: var(--ink-soft); }
+.work[data-mode="chapters"] .card-no b { color: var(--ink); }
+.work[data-mode="chapters"] .card-title { order: 1; margin: clamp(8px, 1.4vh, 14px) 0 0; font-size: clamp(40px, min(6.2vw, 11vh), 100px); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance; }
+.work[data-mode="chapters"] .card-title::before { display: none; }
+.work[data-mode="chapters"] .card-what { display: block; order: 2; margin-top: clamp(12px, 2vh, 22px); font-size: var(--t-m); line-height: 1.42; max-width: 36ch; }
+.work[data-mode="chapters"] .card-cue, .work[data-mode="reel"] .card-cue { display: inline-flex; order: 4; align-items: center; gap: 10px; height: 46px; margin-top: clamp(14px, 2.4vh, 26px); padding: 0 22px; border-radius: 99px; background: var(--ink); color: var(--ground); font-size: var(--t-small); font-weight: 600; transition: background-color 0.4s var(--ease-a), color 0.4s var(--ease-a); }
+.work[data-mode="chapters"] .card:hover .card-cue, .work[data-mode="chapters"] .card:focus-visible .card-cue, .work[data-mode="reel"] .card:hover .card-cue, .work[data-mode="reel"] .card:focus-visible .card-cue { background: var(--accent); color: var(--on-accent); }
+.card-cue .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.work[data-mode="chapters"] .pj-maps { position: relative; z-index: 1; display: grid; min-width: 0; }
+.pj-map { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; transform: translateY(34px) scale(0.98); transition: opacity 0.45s var(--ease-a), transform 0.6s var(--ease-b), visibility 0s linear 0.45s; }
+.pj-map.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.pj-map .mm { display: block; } /* B's own diagram: the "Module maps" switch is about the pages and the story cards */
+
+/* ---------- A and B where the screen is not held (phones, touch, reduced motion): cards with a large number ---------- */
+html:not([data-projects="current"]) .work[data-mode="cards"] .card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(12px, 1.6vw, 22px); align-content: start; }
+html:not([data-projects="current"]) .work[data-mode="cards"] .card-pic { grid-column: 1 / -1; }
+html:not([data-projects="current"]) .work[data-mode="cards"] .card-tags { display: contents; }
+html:not([data-projects="current"]) .work[data-mode="cards"] .card-no { display: block; grid-column: 1; grid-row: 2 / span 3; margin-top: 16px; font-size: clamp(44px, 5vw, 72px); line-height: 0.86; font-weight: 500; letter-spacing: -0.05em; color: var(--ink); }
+html:not([data-projects="current"]) .work[data-mode="cards"] .card-no i { display: none; }
+html:not([data-projects="current"]) .work[data-mode="cards"] .card-title { grid-column: 2; grid-row: 2; margin-top: 14px; }
+html:not([data-projects="current"]) .work[data-mode="cards"] .card-what { display: block; grid-column: 2; grid-row: 3; margin-top: 8px; line-height: 1.42; max-width: 44ch; }
+html:not([data-projects="current"]) .work[data-mode="cards"] .card-tech { grid-column: 2; grid-row: 4; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+
+/* ================= project pages: a module list, and the line that stands in for the links (no project uses them since ELOKA left, 6 Dec) ================= */
+.pp-note { margin-top: 30px; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.pp-note::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 3px; background: var(--accent); }
+.pp-wide { margin-top: clamp(44px, 6vw, 90px); }
+.pp-wide > h3 { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-bottom: 14px; }
+.pp-mods { columns: 2; column-gap: clamp(26px, 5vw, 90px); counter-reset: mod; }
+.pp-mods li { break-inside: avoid; display: grid; grid-template-columns: 2.6em minmax(0, 0.42fr) minmax(0, 1fr); column-gap: 14px; align-items: baseline; padding: 14px 0; border-top: 2px solid var(--field-soft); counter-increment: mod; }
+.pp-mods li::before { content: counter(mod, decimal-leading-zero); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; color: var(--ink-soft); }
+.pp-mods b { font-size: var(--t-m); line-height: 1.3; font-weight: 600; }
+.pp-mods span { font-size: 16px; line-height: 1.42; color: var(--ink-soft); }
+
+/* ================= module maps: a core box, the boxes around it, dashed lines with a dot that travels ================= */
+.mm { display: none; }
+html:not([data-maps="off"]) .mm { display: block; }
+.mm-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr) minmax(0, 1fr); column-gap: clamp(40px, 7vw, 120px); align-items: stretch; padding: clamp(18px, 2.4vw, 34px); border-radius: var(--radius); background: var(--field-soft); }
+.mm-col { display: flex; flex-direction: column; justify-content: space-around; gap: 12px; min-width: 0; grid-row: 1; grid-column: 1; }
+.mm-col + .mm-col { grid-column: 3; }
+.mm-node { position: relative; z-index: 1; padding: 12px 16px; border-radius: 14px; background: var(--ground); }
+.mm-node b { display: block; font-size: 16px; line-height: 1.25; font-weight: 600; }
+.mm-node span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.35; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.mm-core { grid-row: 1; grid-column: 2; align-self: center; padding: clamp(16px, 1.8vw, 24px); border-radius: 18px; background: var(--ink); color: var(--ground); }
+.mm-core b { font-size: clamp(18px, 1.5vw, 22px); }
+.mm-core span { color: var(--field); }
+.mm-core::before { content: ""; display: block; width: 22px; height: 22px; margin-bottom: 12px; border-radius: 7px; background: linear-gradient(var(--ink), var(--ink)) 50% 62% / 10px 3px no-repeat, linear-gradient(var(--on-accent), var(--on-accent)) 50% 36% / 10px 3px no-repeat, var(--accent); }
+.mm-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mm-lines .ln { fill: none; stroke: var(--ink-soft); stroke-opacity: 0.6; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 7; }
+.mm-lines .dot { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.01 var(--len, 400); stroke-dashoffset: 0; opacity: 0; }
+.mm-note { margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+/* drawn in when it is scrolled to: the core, then the lines from the core outwards, then the boxes, then the dots start */
+html.js:not(.rm) .mm.wait .mm-core { opacity: 0; transform: scale(0.92); }
+html.js:not(.rm) .mm.wait .mm-node:not(.mm-core) { opacity: 0; transform: translateY(10px); }
+html.js:not(.rm) .mm.wait .mm-lines g { transform: scale(0); }
+html.js:not(.rm) .mm .mm-node { transition: opacity 0.5s var(--ease-a), transform 0.6s var(--ease-b); }
+html.js:not(.rm) .mm .mm-node:not(.mm-core) { transition-delay: calc(0.5s + var(--i, 0) * 70ms); }
+html.js:not(.rm) .mm .mm-lines g { transition: transform 0.7s var(--ease-a) calc(0.2s + var(--i, 0) * 60ms); }
+html.js:not(.rm) .mm.flow:not(.mm-mini) .mm-lines .dot { opacity: 1; animation: mm-flow 3.4s linear calc(1.3s + var(--i, 0) * 0.45s) infinite backwards; }
+@keyframes mm-flow { 0% { stroke-dashoffset: 0; opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { stroke-dashoffset: calc(var(--len, 400) * -1px); opacity: 0; } }
+/* NoteBase: its four steps stand in a row along the top, in the order a question goes through them */
+.mm[data-shape="chain"]:not(.stack):not(.mm-mini) .mm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(18px, 2.6vw, 44px); row-gap: clamp(44px, 6vw, 84px); }
+.mm[data-shape="chain"]:not(.stack) .mm-col { display: contents; }
+.mm[data-shape="chain"]:not(.stack) .mm-node { grid-row: 1; align-self: stretch; }
+.mm[data-shape="chain"]:not(.stack) [data-n="1"] { grid-column: 1; }
+.mm[data-shape="chain"]:not(.stack) [data-n="2"] { grid-column: 2; }
+.mm[data-shape="chain"]:not(.stack) [data-n="3"] { grid-column: 3; }
+.mm[data-shape="chain"]:not(.stack) [data-n="4"] { grid-column: 4; }
+.mm[data-shape="chain"]:not(.stack) [data-n="5"] { grid-column: 1; grid-row: 2; align-self: center; }
+.mm[data-shape="chain"]:not(.stack) [data-n="6"] { grid-column: 4; grid-row: 2; align-self: center; }
+.mm[data-shape="chain"]:not(.stack) .mm-core { grid-column: 2 / span 2; grid-row: 2; }
+/* the dark panel (Projects B) */
+.mm-dark .mm-grid { background: var(--window); color: var(--on-dark); column-gap: clamp(26px, 3.2vw, 56px); }
+.mm-dark .mm-node { background: color-mix(in srgb, var(--on-dark) 9%, var(--window)); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.35s var(--ease-a), background-color 0.35s var(--ease-a), opacity 0.5s var(--ease-a), transform 0.6s var(--ease-b); }
+.mm-dark .mm-node span { color: var(--on-dark-soft); }
+.mm-dark .mm-core { background: var(--on-dark); color: var(--dark); }
+.mm-dark .mm-core span { color: #3d4c47; }
+.mm-dark .mm-lines .ln { stroke: var(--on-dark); stroke-opacity: 0.42; transition: stroke 0.35s var(--ease-a), stroke-opacity 0.35s var(--ease-a); }
+/* played by the scroll: a lit box gets an amber edge and its tick; a lit line turns solid amber; the token travels */
+.mm-play .mm-node::after { content: ""; position: absolute; right: 10px; top: 10px; width: 8px; height: 8px; border-radius: 3px; background: var(--accent); opacity: 0; transform: scale(0.3); transition: opacity 0.3s var(--ease-a), transform 0.4s var(--ease-b); }
+.mm-play .mm-node.lit::after { opacity: 1; transform: none; }
+.mm-play .mm-node.lit:not(.mm-core) { box-shadow: inset 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--on-dark) 15%, var(--window)); }
+.mm-play .mm-core::after { display: none; }
+.mm-play .mm-lines g.lit .ln { stroke: var(--accent); stroke-opacity: 1; stroke-dasharray: none; }
+.mm-play .mm-lines .dot { display: none; }
+html.js:not(.rm) .mm-play .mm-node:not(.mm-core) { transition-delay: calc(0.12s + var(--i, 0) * 40ms); }
+html.js:not(.rm) .mm-play .mm-lines g { transition: transform 0.45s var(--ease-a) calc(0.05s + var(--i, 0) * 30ms); }
+.mm-tok { position: absolute; z-index: 2; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 7px; background: var(--accent); opacity: 0; will-change: transform; transition: opacity 0.25s var(--ease-a); pointer-events: none; }
+.mm-tok::after { content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 3px; border-radius: 2px; background: var(--on-accent); box-shadow: 0 5px 0 var(--on-accent); }
+.mm.stack .mm-tok { display: none; }
+html.rm .mm-tok { display: none; }
+.pj-map .mm-node b { font-size: clamp(14px, 1.15vw, 16px); }
+.pj-map .mm-node span { font-size: clamp(10.5px, 0.85vw, 12px); letter-spacing: 0.05em; }
+.pj-map .mm-core b { font-size: clamp(16px, 1.4vw, 21px); }
+/* narrow: one column, the core first, a short dashed connector above each box */
+.mm.stack .mm-grid { display: flex; flex-direction: column; gap: 22px; padding: 18px; }
+.mm.stack .mm-col { display: contents; }
+.mm.stack .mm-core { align-self: stretch; }
+.mm.stack .mm-lines { display: none; }
+.mm.stack .mm-node:not(.mm-core)::before { content: ""; position: absolute; left: 26px; bottom: 100%; height: 22px; border-left: 2px dotted var(--ink-soft); opacity: 0.6; }
+.mm.stack .mm-node:not(.mm-core)::after { content: ""; position: absolute; left: 23px; bottom: 100%; margin-bottom: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+html.js:not(.rm) .mm.stack.flow .mm-node:not(.mm-core)::after { animation: mm-drop 2.6s var(--ease-a) calc(1s + var(--i, 0) * 0.3s) infinite backwards; }
+@keyframes mm-drop { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(14px); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+/* the compact map on an Experience story: the core and its boxes in one short row, under the story's title */
+.mm-mini { margin-top: clamp(14px, 2.4vh, 26px); }
+.mm-mini .mm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; row-gap: 8px; padding: 0; background: none; align-items: center; }
+.mm-mini .mm-col { display: contents; }
+.mm-mini .mm-col .mm-node { grid-row: auto; grid-column: auto; }
+.mm-mini .mm-core { grid-column: 1; grid-row: 1 / span 2; padding: 12px 14px; border-radius: 14px; }
+.mm-mini .mm-core::before { width: 16px; height: 16px; margin-bottom: 8px; border-radius: 5px; background-size: 8px 2px, 8px 2px, auto; }
+.mm-mini .mm-node { padding: 8px 12px; border-radius: 12px; background: var(--field-soft); }
+.mm-mini .mm-core { background: var(--ink); }
+.mm-mini .mm-node b { font-size: 14px; line-height: 1.2; }
+.mm-mini .mm-core b { font-size: 15px; }
+.mm-mini .mm-node span { margin-top: 2px; font-size: 11px; letter-spacing: 0.04em; }
+.mm-mini .mm-lines .dot { stroke-width: 6; }
+html .story .mm-mini { display: none; } /* shown only where extras.js found that every story has room for it */
+html[data-maps="on"] body.pinned .exp.maps-fit .story .mm-mini { display: block; grid-column: 1; grid-row: 2; align-self: end; }
+html[data-maps="on"] body.pinned .exp.maps-fit .story { grid-template-rows: auto 1fr; }
+html[data-maps="on"] body.pinned .exp.maps-fit .story-panel { grid-column: 2; grid-row: 1 / span 2; }
+html.js:not(.rm) .story.on .mm-mini .mm-lines .dot { opacity: 1; animation: mm-flow 3.4s linear calc(0.6s + var(--i, 0) * 0.45s) infinite backwards; }
+html[data-maps="off"] .pp-how { display: none; }
+
+/* ================= Skills: the parts the new views add ================= */
+.sk-ic, .sk-rail, .web { display: none; }
+.sk-item { display: inline; }
+.web-tall, .web-stage, .web-side { display: contents; }
+
+/* ---------- Skills A, "Gates": the groups hang on a line; a job token rides down it and ticks each one ---------- */
+/* (also what B shows on phones, on touch and with reduced motion: a grouped list with its connector line) */
+.skills[data-mode="gates"] .skills-grid { position: relative; }
+.skills[data-mode="gates"] .skill-rows { gap: 10px; padding-left: 44px; }
+.skills[data-mode="gates"] .skill-row { position: relative; grid-template-columns: 1fr; gap: 10px; padding: 18px 20px 20px; border-radius: 16px; }
+.skills[data-mode="gates"] .skill-row::before { content: ""; position: absolute; left: -37px; top: 19px; width: 14px; height: 14px; border-radius: 50%; background: var(--field); box-shadow: 0 0 0 5px var(--ground); transition: background-color 0.3s var(--ease-a); }
+.skills[data-mode="gates"] .skill-row.past::before { background: var(--accent); }
+.skills[data-mode="gates"] .skill-row dt { transition: color 0.3s var(--ease-a); }
+.skills[data-mode="gates"] .skill-row.past dt { color: var(--ink); }
+.skills[data-mode="gates"] .skill-row dd { display: flex; flex-wrap: wrap; gap: 8px; font-size: 15px; line-height: 1.2; }
+.skills[data-mode="gates"] .sk-sep { display: none; }
+.skills[data-mode="gates"] .sk-item { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 14px; border-radius: 99px; background: var(--ground); font-weight: 600; }
+.skills[data-mode="gates"] .sk-ic { display: block; flex: 0 0 auto; width: 16px; height: 16px; fill: var(--ink-soft); }
+html.js:not(.rm) .skills[data-mode="gates"] .sk-item { transition: opacity 0.45s var(--ease-a) calc(var(--i, 0) * 45ms), transform 0.55s var(--ease-b) calc(var(--i, 0) * 45ms); }
+html.js:not(.rm) .skills[data-mode="gates"] .skill-row.sk-wait .sk-item { opacity: 0; transform: translateY(8px) scale(0.92); }
+.skills[data-mode="gates"] .sk-rail { display: block; position: absolute; width: 2px; border-radius: 2px; background: var(--field); pointer-events: none; }
+.sk-rail i { position: absolute; inset: 0; border-radius: 2px; background: var(--accent); transform-origin: 50% 0; transform: scaleY(0); }
+.sk-rail b { position: absolute; left: -10px; top: -11px; width: 22px; height: 22px; border-radius: 7px; background: var(--ink); will-change: transform; }
+.sk-rail b::after { content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 3px; border-radius: 2px; background: var(--accent); box-shadow: 0 5px 0 var(--ground); }
+html.rm .sk-rail b { display: none; }
+html[data-look="night"] .sk-rail b { background: var(--accent); }
+html[data-look="night"] .sk-rail b::after { background: var(--on-accent); box-shadow: 0 5px 0 var(--on-accent); }
+.skills[data-mode="gates"] .study { gap: 0; }
+.skills[data-mode="gates"] .study > div, .skills[data-mode="web"] .study > div { padding: 20px 0 22px; border-top: 2px solid var(--field-soft); }
+.skills[data-mode="gates"] .study h3, .skills[data-mode="web"] .study h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.skills[data-mode="gates"] .study h3::before, .skills[data-mode="web"] .study h3::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--accent); }
+@media (min-width: 901px) { .skills[data-mode="gates"] .study { position: sticky; top: 110px; align-self: start; } }
+
+/* ---------- Skills B, "Web": the section holds the screen; a web of hubs and skills in a dark window ---------- */
+/* Left: the group the view rests on, written out (the same rows as ever, one at a time). Right: the web.
+   The scroll moves the view from hub to hub. The lit hub is amber, its lines are lit; the rest steps back to about a
+   third (the same words are written out in full beside it). The study block follows below, three across. */
+.skills[data-mode="web"] .skills-grid { display: flex; flex-direction: column; gap: 0; margin-top: clamp(18px, 2.6vw, 36px); }
+.skills[data-mode="web"] .web-tall { display: block; order: 1; }
+.skills[data-mode="web"] .web-stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 96px 0 clamp(24px, 4vh, 44px); }
+.skills[data-mode="web"] .web-side { display: block; min-width: 0; }
+.skills[data-mode="web"] .skill-rows { display: grid; counter-reset: sk; }
+.skills[data-mode="web"] .skill-row { grid-area: 1 / 1; display: block; padding: 0; background: none; border-radius: 0; counter-increment: sk; opacity: 0; visibility: hidden; transform: translateY(22px); transition: opacity 0.4s var(--ease-a), transform 0.45s var(--ease-a), visibility 0s linear 0.4s; }
+.skills[data-mode="web"] .skill-row.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.skills[data-mode="web"] .skill-row::before { content: counter(sk, decimal-leading-zero) " / 07"; display: block; margin-bottom: 12px; font-size: var(--t-small); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; color: var(--ink-soft); }
+.skills[data-mode="web"] .skill-row dt { font-size: clamp(30px, 3.4vw, 54px); line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
+.skills[data-mode="web"] .skill-row dd { margin-top: clamp(12px, 2vh, 20px); font-size: var(--t-m); line-height: 1.5; }
+.skills[data-mode="web"] .web { display: block; position: relative; height: 100%; min-height: 0; border-radius: var(--radius); background: var(--window); color: var(--on-dark); overflow: hidden; }
+.web-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.web-lines { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+.web-lines .ln { fill: none; stroke: var(--on-dark); stroke-opacity: 0.16; stroke-width: 1.5; transition: stroke 0.35s var(--ease-a), stroke-opacity 0.35s var(--ease-a); }
+.web-lines g.lit .ln { stroke: var(--accent); stroke-opacity: 0.9; }
+.web-lines .ln.hot { stroke: var(--on-dark); stroke-opacity: 1; stroke-width: 2.5; }
+.web-lines .dot { fill: none; stroke: var(--on-dark); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.01 var(--len, 300); opacity: 0; }
+html.js:not(.rm) .web.live .web-lines g.lit .dot { animation: mm-flow 2.8s linear calc(var(--i, 0) * 0.3s) infinite backwards; }
+.web-me, .web-hub, .web-node { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.web-me { left: 0; top: 0; padding: 16px 26px; border-radius: 99px; background: var(--on-dark); color: var(--dark); font-size: 20px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
+.web-hub i, .web-node i { display: flex; align-items: center; gap: 7px; font-style: normal; border-radius: 99px; transition: background-color 0.35s var(--ease-a), color 0.35s var(--ease-a), opacity 0.35s var(--ease-a), box-shadow 0.25s var(--ease-a); }
+.web-hub i { padding: 11px 18px; background: color-mix(in srgb, var(--on-dark) 16%, var(--window)); color: var(--on-dark); font-size: 15px; font-weight: 600; }
+.web-hub.lit i { background: var(--accent); color: var(--on-accent); }
+.web-node { color: var(--on-dark); }
+.web-node i { padding: 8px 13px; background: color-mix(in srgb, var(--on-dark) 8%, var(--window)); font-size: 14px; font-weight: 600; }
+.web-node .sk-ic { display: block; width: 14px; height: 14px; fill: currentColor; opacity: 0.8; }
+.web-node.lit i { background: color-mix(in srgb, var(--on-dark) 15%, var(--window)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent); }
+.web-node.hot i, .web-node:focus-visible i { background: var(--on-dark); color: var(--dark); box-shadow: none; }
+/* everything that is not the lit group steps back to about a third */
+.web.has-lit .web-hub:not(.lit) i, .web.has-lit .web-node:not(.lit) i { opacity: 0.34; }
+.web.has-lit .web-lines g:not(.lit) .ln { stroke-opacity: 0.07; }
+html.js:not(.rm) .web.live .web-node.lit, html.js:not(.rm) .web.live .web-hub.lit { animation: web-drift var(--d, 6s) ease-in-out var(--dl, 0s) infinite alternate; }
+@keyframes web-drift { from { translate: -3px 2px; } to { translate: 3px -3px; } }
+.web-read { position: absolute; z-index: 2; left: 14px; bottom: 14px; max-width: calc(100% - 28px); padding: 9px 14px; border-radius: 12px; background: var(--on-dark); color: var(--dark); font-size: 14px; line-height: 1.3; font-weight: 500; opacity: 0; transform: translateY(8px); transition: opacity 0.25s var(--ease-a), transform 0.3s var(--ease-a); pointer-events: none; }
+.web-read.on { opacity: 1; transform: none; }
+.web-read b { font-weight: 600; margin-right: 8px; }
+.skills[data-mode="web"] .study { order: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(22px, 4vw, 70px); margin-top: clamp(30px, 4vw, 60px); }
+
+/* ================= SKILLS TONE (demo, 6 Dec): Skills B "Web" in a light tone that belongs to the Mint page =================
+   ?skillsTone=light (the default) | dark, Demo controls "Skills tone", <html data-skills-tone>.
+   dark:  the rules above, untouched (the near-black window).
+   light: the rules below. Layout, sizes and behaviour are the same; only the paint changes. The rules hold no colour
+          of their own: every colour is a --web-* token, so the dark theme can map them (design/shots/dark/TOKENS.md,
+          part 5). In light the web is a soft mint panel like the page's cards (.area), a skill is a ground-coloured
+          chip like .chip, the centre and the readout are ink pills like .pill-ink, lines and edges are sage, and the
+          lit group is amber. Amber on the panel is 1.8:1, so lit lines and lit edges use a deeper amber (3.4:1); the
+          lit hub keeps the full amber as its fill, with ink text (7.7:1). Nothing steps back by opacity: the groups
+          that are not lit get softer fills and --ink-soft text (6.5:1 or more), and every edge stays at 3.4:1.
+          Measured in design/shots/skills-tone/index.html. */
+html {
+  --web-bg: var(--field-soft);                                          /* the panel */
+  --web-ink: var(--ink);                                                /* text and marks on it */
+  --web-line: color-mix(in srgb, var(--ink-soft) 62%, var(--field));    /* sage: a line at rest, and the edge of a chip */
+  --web-line-dim: var(--web-line);                                      /* lines of the groups that are not lit */
+  --web-line-lit: color-mix(in srgb, var(--accent) 66%, var(--ink));    /* deep amber: the lit group's lines and edges */
+  --web-line-lit-w: 2.5px;
+  --web-line-hot: var(--ink);                                           /* the line of the skill that is pointed at */
+  --web-line-hot-w: 3px;
+  --web-dot: var(--ink);                                                /* the dots that travel the lit lines */
+  --web-me-bg: var(--ink); --web-me-ink: var(--ground);                 /* the centre, SOURYA */
+  --web-hub-bg: var(--field); --web-hub-ink: var(--ink); --web-hub-edge: var(--web-line);
+  --web-hub-lit-bg: var(--accent); --web-hub-lit-ink: var(--on-accent); --web-hub-lit-edge: var(--web-line-lit);
+  --web-node-bg: var(--ground); --web-node-ink: var(--ink); --web-node-edge: var(--web-line);
+  --web-node-lit-bg: var(--ground); --web-node-lit-edge: var(--web-line-lit);
+  --web-hot-bg: var(--ink); --web-hot-ink: var(--ground);               /* the skill that is pointed at or focused, and the "Used in" readout */
+  --web-dim-hub-bg: color-mix(in srgb, var(--field) 30%, var(--field-soft)); /* the groups that are not lit */
+  --web-dim-node-bg: color-mix(in srgb, var(--ground) 20%, var(--field-soft));
+  --web-dim-ink: var(--ink-soft);
+  --web-dim-opacity: 1;
+  --web-focus-edge: var(--focus-edge); --web-focus-gap: var(--web-bg);  /* the ink line outside the amber focus ring (dark.css, 5 FOCUS) */
+}
+/* dark theme: until the dark designer maps them, the tokens take the dark window's own values (the rules above, as tokens) */
+html[data-theme="dark"] {
+  --web-bg: var(--window);
+  --web-ink: var(--on-dark);
+  --web-line: color-mix(in srgb, var(--on-dark) 16%, transparent);
+  --web-line-dim: color-mix(in srgb, var(--on-dark) 7%, transparent);
+  --web-line-lit: color-mix(in srgb, var(--accent) 90%, transparent);
+  --web-line-lit-w: 1.5px;
+  --web-line-hot: var(--web-line-lit);
+  --web-line-hot-w: 2.5px;
+  --web-dot: var(--on-dark);
+  --web-me-bg: var(--on-dark); --web-me-ink: var(--dark);
+  --web-hub-bg: color-mix(in srgb, var(--on-dark) 16%, var(--window)); --web-hub-ink: var(--on-dark); --web-hub-edge: transparent;
+  --web-hub-lit-bg: var(--accent); --web-hub-lit-ink: var(--on-accent); --web-hub-lit-edge: transparent;
+  --web-node-bg: color-mix(in srgb, var(--on-dark) 8%, var(--window)); --web-node-ink: var(--on-dark); --web-node-edge: transparent;
+  --web-node-lit-bg: color-mix(in srgb, var(--on-dark) 15%, var(--window)); --web-node-lit-edge: color-mix(in srgb, var(--accent) 70%, transparent);
+  --web-hot-bg: var(--on-dark); --web-hot-ink: var(--dark);
+  --web-dim-hub-bg: var(--web-hub-bg); --web-dim-node-bg: var(--web-node-bg); --web-dim-ink: var(--on-dark);
+  --web-dim-opacity: 0.34;
+  --web-focus-edge: transparent; --web-focus-gap: transparent;
+}
+html[data-skills-tone="light"] .skills[data-mode="web"] .web { background: var(--web-bg); color: var(--web-ink); --focus-edge: var(--web-focus-edge); --focus-gap: var(--web-focus-gap); }
+html[data-skills-tone="light"] .web-lines .ln { stroke: var(--web-line); stroke-opacity: 1; transition: stroke 0.35s var(--ease-a), stroke-width 0.35s var(--ease-a); }
+html[data-skills-tone="light"] .web.has-lit .web-lines g:not(.lit) .ln { stroke: var(--web-line-dim); stroke-opacity: 1; }
+html[data-skills-tone="light"] .web-lines g.lit .ln { stroke: var(--web-line-lit); stroke-opacity: 1; stroke-width: var(--web-line-lit-w); }
+html[data-skills-tone="light"] .web-lines g.lit .ln.hot { stroke: var(--web-line-hot); stroke-width: var(--web-line-hot-w); }
+html[data-skills-tone="light"] .web-lines .dot { stroke: var(--web-dot); }
+html[data-skills-tone="light"] .web-me { background: var(--web-me-bg); color: var(--web-me-ink); }
+html[data-skills-tone="light"] .web-hub i { background: var(--web-hub-bg); color: var(--web-hub-ink); box-shadow: inset 0 0 0 1.5px var(--web-hub-edge); }
+html[data-skills-tone="light"] .web-node { color: var(--web-node-ink); }
+html[data-skills-tone="light"] .web-node i { background: var(--web-node-bg); box-shadow: inset 0 0 0 1px var(--web-node-edge); }
+html[data-skills-tone="light"] .web.has-lit .web-hub:not(.lit) i { opacity: var(--web-dim-opacity); background: var(--web-dim-hub-bg); color: var(--web-dim-ink); }
+html[data-skills-tone="light"] .web.has-lit .web-node:not(.lit) i { opacity: var(--web-dim-opacity); background: var(--web-dim-node-bg); color: var(--web-dim-ink); }
+html[data-skills-tone="light"] .web .web-hub.lit i { background: var(--web-hub-lit-bg); color: var(--web-hub-lit-ink); box-shadow: inset 0 0 0 1.5px var(--web-hub-lit-edge); }
+html[data-skills-tone="light"] .web .web-node.lit i { background: var(--web-node-lit-bg); box-shadow: inset 0 0 0 1.5px var(--web-node-lit-edge); }
+html[data-skills-tone="light"] .web .web-node.hot i, html[data-skills-tone="light"] .web .web-node:focus-visible i { opacity: 1; background: var(--web-hot-bg); color: var(--web-hot-ink); box-shadow: none; }
+html[data-skills-tone="light"] .web-read { background: var(--web-hot-bg); color: var(--web-hot-ink); }
+/* ================= end SKILLS TONE ================= */
+
+/* ================= the custom cursor: a dot on the pointer and a ring that trails it ================= */
+/* Only with a mouse (extras.js checks hover and a fine pointer). Dot and ring are a dark line with a light line
+   round it: on the light ground the dark one shows, on the dark scenes (hero window, the run, contact, the diagram
+   panels) the light one does, with nothing to work out per frame. Over a project the amber "View" disc takes their
+   place. Text fields keep the system's I-beam; focus outlines are not touched. */
+.cur-dot, .cur-ring, .cur-view { position: fixed; z-index: 95; left: 0; top: 0; pointer-events: none; opacity: 0; will-change: transform; }
+.cur-dot i, .cur-ring i, .cur-view i { display: block; border-radius: 50%; transition: transform 0.3s var(--ease-a), opacity 0.25s var(--ease-a); }
+.cur-dot i { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #0f1f1a; box-shadow: 0 0 0 1.5px rgba(242, 244, 239, 0.95); }
+.cur-ring i { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1.5px solid #0f1f1a; box-shadow: 0 0 0 1.5px rgba(242, 244, 239, 0.92); }
+.cur-view i { display: grid; place-items: center; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 600; font-style: normal; transform: scale(0); }
+html.cur-on .cur-dot, html.cur-on .cur-ring, html.cur-on .cur-view { opacity: 1; }
+html.cur-on #cur[data-k="link"] .cur-ring i { transform: scale(1.6); }
+html.cur-on #cur[data-k="link"] .cur-dot i { transform: scale(0.6); }
+html.cur-on #cur[data-k="view"] .cur-view i { transform: scale(1); }
+html.cur-on #cur[data-k="view"] .cur-ring i, html.cur-on #cur[data-k="view"] .cur-dot i { opacity: 0; transform: scale(0.4); }
+html.cur-on #cur.down .cur-ring i { transform: scale(0.72); }
+html.cur-on #cur.down[data-k="link"] .cur-ring i { transform: scale(1.2); }
+html.cur-on #cur.down[data-k="view"] .cur-view i { transform: scale(0.84); }
+html.cur-on #cur[data-k="off"] i, html.cur-on #cur.out i { opacity: 0; }
+html.cur-on, html.cur-on * { cursor: none !important; }
+html.cur-on input, html.cur-on textarea, html.cur-on select { cursor: text !important; }
+html.cur-on #demoBar, html.cur-on #demoBar * { cursor: auto !important; }
+html.cur-on #demoBar button, html.cur-on #demoBar a { cursor: pointer !important; }
+
+/* ================= the hero counter: visitors and a like button on the hero's bottom line ================= */
+.hero-count { display: none; }
+html[data-counter="on"] .hero-count { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); margin: 0 auto 0 clamp(8px, 2vw, 34px); }
+.hc-visits { color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hc-visits b { font-weight: 600; color: var(--ink); }
+.hc-like { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px; border-radius: 99px; background: var(--field-soft); font-size: var(--t-small); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; transition: background-color 0.4s var(--ease-a), transform 0.2s var(--ease-a); }
+.hc-like:hover { background: var(--field); }
+.hc-like:active { transform: scale(0.95); }
+.hc-like svg { width: 16px; height: 16px; fill: transparent; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: fill 0.25s var(--ease-a), transform 0.35s var(--ease-b); }
+.hc-like[aria-pressed="true"] svg { fill: var(--accent); }
+html:not(.rm) .hc-like[aria-pressed="true"] svg { transform: scale(1.12); }
+.hc-like .hc-n { min-width: 3ch; text-align: left; }
+.hc-bit { position: absolute; left: 20px; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 2.5px; pointer-events: none; }
+.foot-note { display: none; font-size: 13px; }
+html[data-counter="on"] .foot-note { display: inline; }
+
+/* ================= phone and narrow ================= */
+@media (max-width: 900px) {
+  .pp-mods { columns: 1; }
+  .skills[data-mode="gates"] .skill-rows { padding-left: 34px; }
+  .skills[data-mode="gates"] .skill-row::before { left: -29px; }
+}
+@media (max-width: 620px) {
+  .pp-mods li { grid-template-columns: 2.6em minmax(0, 1fr); }
+  .pp-mods span { grid-column: 2; margin-top: 2px; }
+}
+@media (max-width: 520px) {
+  /* the hero's bottom line: "See my work" and the like button first, the step number at the end, the visitors below */
+  html[data-counter="on"] .hero-foot { flex-wrap: wrap; row-gap: 10px; }
+  html[data-counter="on"] .hero-count { display: contents; }
+  html[data-counter="on"] .hero-foot > .pill { order: -1; }
+  html[data-counter="on"] .hc-like { order: 0; height: 46px; padding: 0 16px 0 14px; }
+  html[data-counter="on"] .hc-visits { order: 3; flex: 1 0 100%; }
+}

@@ -1,0 +1,243 @@
+<div id="loader" aria-hidden="true">
+  <div class="bar"><i></i></div>
+  <div class="count">000</div>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="mark" href="#hello">Sourya</a>
+  <div class="top-actions">
+    <!-- DARK MODE: one press flips light and dark (dark.js). Both icons are in the page; dark.css shows the one for the theme you would switch to -->
+    <button class="pill pill-soft theme-pill" id="themeBtn" type="button" aria-label="Switch to dark mode"><svg class="ti ti-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 3.2a6.6 6.6 0 0 0 8.3 8.3A8.81 8.81 0 1 1 12.5 3.2Z"/></svg><svg class="ti ti-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.9"/><path d="M12 2.7V5M12 19v2.3M2.7 12H5M19 12h2.3M5.42 5.42l1.63 1.63M16.95 16.95l1.63 1.63M5.42 18.58l1.63-1.63M16.95 7.05l1.63-1.63"/></svg></button>
+    <a class="pill pill-ink" href="#contact">Let's talk <span class="dot"></span></a>
+    <button class="pill pill-soft" id="menuBtn" aria-expanded="false" aria-controls="menuCard">Menu</button>
+    <nav class="menu-card" id="menuCard" aria-label="Sections">
+      <a class="menu-hello" href="#hello" data-step="0"><span class="menu-no" aria-hidden="true">01</span>Hello</a>
+      <a href="#about" data-step="1"><span class="menu-no" aria-hidden="true">02</span>About</a>
+      <a href="#areas" data-step="2"><span class="menu-no" aria-hidden="true">03</span>What I do</a>
+      <a href="#experience" data-step="3"><span class="menu-no" aria-hidden="true">04</span>Experience</a>
+      <a href="#projects" data-step="4"><span class="menu-no" aria-hidden="true">05</span>Projects</a>
+      <a href="#skills" data-step="5"><span class="menu-no" aria-hidden="true">06</span>Skills</a>
+      <a href="#run" data-step="6"><span class="menu-no" aria-hidden="true">07</span>The run</a>
+      <a class="menu-talk" href="#contact" data-step="7"><span class="menu-no" aria-hidden="true">08</span>Let's talk</a>
+    </nav>
+  </div>
+</header>
+
+<!-- idea 3, the step rail (wide screens with a mouse) and its phone version, a thin line along the top edge.
+     Decoration only: the headings and the menu say the same in real text. -->
+<div class="rail" id="rail" aria-hidden="true">
+  <div class="rail-line"><i id="railFill"></i></div>
+  <ol class="rail-dots" id="railDots"></ol>
+  <div class="rail-token" id="railToken"><span class="rail-label" id="railLabel"></span></div>
+</div>
+<div class="topline" id="topLine" aria-hidden="true"><i></i></div>
+
+<main>
+  <section class="hero" id="hello">
+    <div class="hero-text">
+      <h1>Sourya builds AI, backend systems and automation.</h1>
+      <p class="hero-sub">Full-stack engineering: React and React Native, backend and system design, machine learning and RAG. AI Automation Intern at Eko.</p>
+    </div>
+    <div class="hero-window" id="heroWindow"></div>
+    <div class="hero-foot">
+      <div class="hero-cue">
+        <span class="step-no" aria-hidden="true"><b>01</b> / 08</span>
+        <span class="cue-text">Scroll to start the run</span>
+        <i class="scroll-hint" id="scrollHint" aria-hidden="true"></i>
+      </div>
+      <a class="pill pill-soft" href="#projects">See my work</a>
+    </div>
+  </section>
+
+  <!-- the light sections share one background layer (Demo controls "Background"): A soft colour fields, B paper grain and
+       dotted chapter breaks, C a tint per section (C is CSS only). Decoration: nothing here is read out or can be pressed.
+       It sits on the flat ground and under all content, and fades to the flat ground at both ends, so the hero window
+       and the laptop keep their one-colour masks. -->
+  <div class="light" id="light">
+  <div class="bg" id="bg" aria-hidden="true">
+    <div class="bg-a">
+      <i class="f-mint" data-x="0.86" data-y="0.035" data-s="0.55" data-dx="-60"></i>
+      <i class="f-warm" data-x="0.10" data-y="0.125" data-s="0.5" data-dx="70"></i>
+      <i class="f-mint" data-x="0.92" data-y="0.25" data-s="0.6" data-dx="-90"></i>
+      <i class="f-warm" data-x="0.16" data-y="0.375" data-s="0.5" data-dx="80"></i>
+      <i class="f-mint" data-x="0.84" data-y="0.5" data-s="0.55" data-dx="-70"></i>
+      <i class="f-warm" data-x="0.08" data-y="0.625" data-s="0.5" data-dx="90"></i>
+      <i class="f-mint" data-x="0.90" data-y="0.75" data-s="0.6" data-dx="-80"></i>
+      <i class="f-warm" data-x="0.14" data-y="0.86" data-s="0.5" data-dx="60"></i>
+      <i class="f-mint" data-x="0.80" data-y="0.955" data-s="0.55" data-dx="-50"></i>
+    </div>
+    <div class="bg-b">
+      <div class="bg-band" data-at="areas"><i></i></div>
+      <div class="bg-band" data-at="experience"><i></i></div>
+      <div class="bg-band" data-at="projects"><i></i></div>
+      <div class="bg-band" data-at="skills"><i></i></div>
+      <div class="bg-grain"></div>
+    </div>
+  </div>
+
+  <section class="about" id="about">
+    <svg class="ribbon" id="ribbon" viewBox="0 0 1440 1100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 1500 150 C 1290 110, 1060 150, 960 300 C 860 450, 620 330, 360 400 C 110 470, 90 660, 300 690 C 520 720, 640 560, 560 470 C 500 400, 380 470, 420 640 C 470 860, 250 980, 520 1040 C 820 1100, 1200 1090, 1500 960" />
+    </svg>
+    <div class="sec-pad">
+      <p class="step-no fade wait" aria-hidden="true"><b>02</b> / 08</p>
+      <h2 class="h-xl"><span class="rise wait"><span>AI, software</span></span><span class="rise wait"><span>and systems.</span></span></h2>
+      <div class="about-grid">
+        <div></div>
+        <div class="fade wait">
+          <p class="lede" id="lede">I study Artificial Intelligence and Machine Learning at Newton School of Technology, Pune, and I work as an AI Automation Intern at Eko. I build <mark class="mk">full-stack products</mark>, <mark class="mk">retrieval and LLM-backed tools</mark>, and the backend systems under them, designed so they <mark class="mk">keep running with nobody watching</mark>.</p>
+          <a class="pill pill-ink" href="#areas">What I do <span class="dot"></span></a>
+        </div>
+      </div>
+      <ul class="stats" id="stats">
+        <li class="stat fade wait"><b>5,200+</b><span>tests across the repositories I work in</span></li>
+        <li class="stat fade wait"><b>2–4 hrs</b><span>of manual work saved every day</span></li>
+        <li class="stat fade wait"><b>450+</b><span>DSA problems solved</span></li>
+        <li class="stat fade wait"><b>1,500+</b><span>GitHub contributions</span></li>
+      </ul>
+    </div>
+    <div style="height:clamp(110px,15vw,220px)"></div>
+  </section>
+
+  <section class="areas" id="areas" data-view="scroll">
+    <div class="areas-sticky" id="areasSticky">
+      <div class="sec-pad">
+        <div class="areas-head">
+          <div class="areas-title">
+            <p class="step-no fade wait" aria-hidden="true"><b>03</b> / 08</p>
+            <h2 class="h-xl"><span class="rise wait"><span>What I do</span></span></h2>
+          </div>
+          <ul class="areas-index fade wait" id="areasIndex"><!-- AREA INDEX -->
+          </ul>
+        </div>
+        <div class="area-rows" id="areaRows"><!-- AREA CARDS -->
+        </div>
+        <div class="areas-bar" aria-hidden="true"><i id="areasFill"></i></div>
+      </div>
+    </div>
+    <div class="areas-gap" style="height:clamp(110px,15vw,220px)"></div>
+  </section>
+
+  <section class="exp" id="experience">
+    <div class="exp-sticky">
+      <div class="exp-head">
+        <p class="step-no fade wait" aria-hidden="true"><b>04</b> / 08</p>
+        <h2 class="h-xl"><span class="rise wait"><span>Experience</span></span></h2>
+        <p class="exp-role">AI Automation Intern at Eko. July 2026 to January 2027.</p>
+      </div>
+      <div class="track" aria-hidden="true">
+        <div class="track-bar"><div class="track-fill" id="trackFill"></div></div>
+        <div class="gates" id="gates"></div>
+        <div class="token-dot" id="tokenDot"></div>
+      </div>
+      <div class="stories" id="stories"></div>
+    </div>
+  </section>
+
+  <section class="work" id="projects">
+    <div class="sec-pad">
+      <div class="work-head">
+        <div>
+          <p class="step-no fade wait" aria-hidden="true"><b>05</b> / 08</p>
+          <h2 class="h-xl"><span class="rise wait"><span>Projects</span></span></h2>
+        </div>
+        <!-- owner, 6 Dec: ELOKA is no longer a project (it stays an Experience story), so back to three -->
+        <p class="fade wait">Three things I built end to end: a social platform, a food delivery app and an AI knowledge base.</p>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+    <div style="height:clamp(110px,15vw,220px)"></div>
+  </section>
+
+  <section class="skills" id="skills">
+    <div class="sec-pad">
+      <p class="step-no fade wait" aria-hidden="true"><b>06</b> / 08</p>
+      <h2 class="h-xl"><span class="rise wait"><span>Skills</span></span><span class="rise wait"><span>and study</span></span></h2>
+      <div class="skills-grid">
+        <div class="study fade wait" id="study"></div>
+        <dl class="skill-rows fade wait" id="skillRows"></dl>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /.light -->
+
+  <section class="run" id="run">
+    <div class="stage" id="stage">
+      <div class="run-intro" id="runIntro">
+        <div class="run-title step-host">
+          <p class="step-no up" aria-hidden="true"><b>07</b> / 08</p>
+          <h2 class="h-xl">Step inside<br>the run.</h2>
+        </div>
+        <p>This is what a system I build feels like from the inside. A job goes in, passes each gate, and comes out done.</p>
+      </div>
+      <div class="laptop-wrap" id="laptopWrap" aria-hidden="true">
+        <div class="laptop" id="laptop"><div class="laptop-screen" id="laptopScreen"></div></div>
+      </div>
+      <p class="run-lines" id="runLines"><span>Design it.</span><span>Build it.</span><span>Let it run.</span></p>
+      <p class="run-gate" id="runGate" aria-hidden="true"></p>
+      <!-- idea 1, the job log: the four words are whole, real text; the typing is only a mask that follows the scroll -->
+      <ol class="run-log" id="runLog" aria-label="Gates">
+        <li><span class="lg-i" aria-hidden="true"><svg class="lg-go" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg><svg class="lg-tick" viewBox="0 0 16 16"><path d="M2.8 8.6 6.3 12 13.2 4.6"/></svg></span><span class="lg-w"><span class="lg-t">Received</span></span></li>
+        <li><span class="lg-i" aria-hidden="true"><svg class="lg-go" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg><svg class="lg-tick" viewBox="0 0 16 16"><path d="M2.8 8.6 6.3 12 13.2 4.6"/></svg></span><span class="lg-w"><span class="lg-t">Checked</span></span></li>
+        <li><span class="lg-i" aria-hidden="true"><svg class="lg-go" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg><svg class="lg-tick" viewBox="0 0 16 16"><path d="M2.8 8.6 6.3 12 13.2 4.6"/></svg></span><span class="lg-w"><span class="lg-t">Queued</span></span></li>
+        <li><span class="lg-i" aria-hidden="true"><svg class="lg-go" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg><svg class="lg-tick" viewBox="0 0 16 16"><path d="M2.8 8.6 6.3 12 13.2 4.6"/></svg></span><span class="lg-w"><span class="lg-t">Sent</span></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="step-host">
+      <p class="step-no up" aria-hidden="true"><b>08</b> / 08</p>
+      <h2 class="h-xl">Let's build<br>something.</h2>
+      <p class="contact-sub">Send a message and watch it go through the queue.</p>
+      <div class="contact-links">
+        <!-- idea 6: with the switch on, the pill shows the address and one press copies it; without JavaScript, or if copying fails, it is the mail link it was -->
+        <a class="pill pill-copy" id="emailPill" href="mailto:souryagupta2005@gmail.com"><span class="cp-plain">Email</span><span class="cp-a"><span class="cp-word">Email</span><span class="cp-addr">souryagupta2005@gmail.com</span><svg class="cp-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 3.2v-.2a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.2"/></svg></span><span class="cp-b" aria-hidden="true">Copied<svg class="cp-ic" viewBox="0 0 16 16"><path d="M2.8 8.6 6.3 12 13.2 4.6"/></svg></span></a>
+        <a class="pill" href="https://github.com/sourya-07" target="_blank" rel="noopener">GitHub</a>
+        <a class="pill" href="https://www.linkedin.com/in/sourya-043146328/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="pill" href="https://www.codechef.com/users/sourya_07" target="_blank" rel="noopener">CodeChef</a>
+        <a class="pill" href="https://leetcode.com/u/Sourya_2007/" target="_blank" rel="noopener">LeetCode</a>
+      </div>
+      <span class="vh" id="copyLive" role="status" aria-live="polite"></span>
+    </div>
+    <div class="form-card" id="formCard">
+      <form id="contactForm" novalidate>
+        <label class="field" id="f-name"><span>Your name</span><input name="name" autocomplete="name" maxlength="80"><span class="err">Please tell me your name.</span></label>
+        <label class="field" id="f-email"><span>Your email</span><input name="email" type="email" autocomplete="email" maxlength="254"><span class="err">This email address does not look right.</span></label>
+        <label class="field" id="f-message"><span>Your message</span><textarea name="message" maxlength="2000"></textarea><span class="err">Please write at least 10 characters.</span></label>
+        <div class="form-foot">
+          <p class="privacy">I keep your message and email for 12 months so I can reply. Nothing else is stored.</p>
+          <button class="pill pill-accent" type="submit">Send message <span class="dot"></span></button>
+        </div>
+      </form>
+      <div class="tracker" id="tracker" aria-live="polite">
+        <h3 id="trackerTitle">Your message is on its way.</h3>
+        <div class="tracker-line"><div class="tracker-fill" id="trackerFill"></div><div class="tracker-token" id="trackerToken"></div></div>
+        <ol class="tracker-steps" id="trackerSteps"><li>Received</li><li>Sending</li><li>Sent</li></ol>
+        <p class="tracker-msg" id="trackerMsg"></p>
+        <button class="pill pill-accent" id="againBtn" type="button">Send another</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="foot">
+  <!-- idea 4: one copy of the name; the fill is a background behind the letters, and a token with a tick lands at the page end -->
+  <div class="foot-name" id="footName"><span class="fn-text">Sourya</span><span class="foot-token" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.4 8.5 6.6 11.6 12.6 5"/></svg></span></div>
+  <span>© 2026 Sourya. Built with Node.js, TypeScript, three.js and Postgres.</span>
+  <span class="foot-time" id="footTime"></span>
+  <a href="#hello">Back to top</a>
+</footer>
+
+<div class="overlay" id="projectPage" role="dialog" aria-modal="true" aria-label="Project">
+  <button class="pill pill-ink back" id="backBtn" type="button" aria-keyshortcuts="Escape">← Back <kbd class="key" aria-hidden="true">Esc</kbd></button>
+  <div class="overlay-in" id="projectIn"></div>
+</div>
+
+<aside id="demoBar" aria-label="Demo controls (not part of the design)">
+  <div class="db-panel" id="dbPanel"></div>
+  <button class="db-toggle" id="dbToggle" type="button" aria-expanded="false">Demo controls</button>
+</aside>
