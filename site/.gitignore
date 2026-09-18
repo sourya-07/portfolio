@@ -1,0 +1,12 @@
+node_modules
+build
+dist
+.react-router
+.env
+.env.*
+!.env.example
+*.log
+coverage
+test-results
+mail-out
+.e2e/
