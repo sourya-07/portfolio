@@ -1,0 +1,268 @@
+/* ---------- EXPERIENCE LOOK (demo, 6 Dec): Experience, looks A and B beside the approved track ---------- */
+/* experience.js puts data-look="a" or "b" and data-xp="deck|pile|mon|strip|list" on #experience. Without data-look
+   (the approved look) nothing below applies except part 0. Five parts, the same as in experience.js:
+     0 NO JAVASCRIPT   the five stories are in the page (build.mjs writes them); this makes them a readable list
+     1 STORY SCENES    the five small pictures of what was built: colours, how the scroll builds them, how they run
+     2 SHARED          tokens, the screen a picture sits in, the tag (number + name), and the still list (reduced motion)
+     3 LOOK A "Deck"   deck: the sheets wait as a pile, the top one is read, then files itself into its slot as done
+                       pile: phones and touch, each sheet slides up over the one before
+     4 LOOK B "Monitor" mon: one screen stays, the stories scroll past it and the scroll runs each system on the screen
+                       strip: phones, the screen is a strip that stays at the top
+   Colours are custom properties (--xp-*, --xs-*) so the dark theme can map them: design/shots/dark/TOKENS.md. */
+
+/* ===== 0 NO JAVASCRIPT ===== */
+html:not(.js) .track { display: none; }
+html:not(.js) .stories { padding: 0 var(--pad); margin-top: 44px; }
+html:not(.js) .story { padding: 26px 0; }
+@media (max-width: 900px) { html:not(.js) .story { grid-template-columns: 1fr; gap: 14px; } }
+.xp-tag, .xp-screen, .xp-veil, .xp-slots, .xp-side { display: none; }
+
+/* ===== 1 STORY SCENES ===== */
+.xs { --cy: 6s; display: block; }
+.xs * { transform-box: fill-box; transform-origin: 50% 50%; }
+.xs .ln { fill: none; stroke: var(--xs-line); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.xs .th { stroke-width: 1.8; }
+.xs .dm { stroke: var(--xs-dim); }
+.xs .lv { stroke: var(--xs-live-line); } /* a thin amber line or ring: on a light panel it is the deeper amber (3:1) */
+.xs .okl { stroke: var(--xs-ok); }
+.xs .dash { stroke-dasharray: 3 7; }
+.xs .fl { fill: var(--xs-fill); }
+.xs .sd { fill: var(--xs-solid); }
+.xs .ik { fill: var(--xs-line); }
+.xs .am { fill: var(--xs-live); stroke: var(--xs-live-edge); stroke-width: 1.2; } /* an amber shape; on a light panel it carries a deeper amber edge (3:1) */
+.xs .aml { fill: var(--xs-live-line); } /* a thin amber bar: the line colour */
+.xs .okf { fill: var(--xs-ok); }
+.xs .bg { fill: var(--xs-paper); } /* a window, a card, the inside of a ring */
+.xs .bk { fill: var(--xs-block); stroke: var(--xs-block-edge); stroke-width: 1.4; } /* a block that holds marks of its own (a module, the corrected request): paper with an edge on a light panel */
+.xs-creds .fl { stroke: var(--xs-fill-edge); stroke-width: 1.4; } /* a switch that is off carries meaning by itself: it gets an edge on a light panel */
+/* built by the scroll: experience.js sets --k (0 to 1) on the screen; each piece starts at --s and takes --d of it */
+.xs .b { --e: clamp(0, calc((var(--k, 1) - var(--s, 0)) / var(--d, 0.12)), 1); }
+.xs .fade { opacity: var(--e); }
+.xs .pop { opacity: var(--e); transform: scale(calc(0.4 + 0.6 * var(--e))); }
+.xs .draw { stroke-dasharray: 1px; stroke-dashoffset: calc((1 - var(--e)) * 1px); opacity: clamp(0, calc(var(--e) * 14), 1); }
+.xs .grow { transform: scaleX(var(--e)); transform-origin: 0 50%; }
+.xs .rise { opacity: var(--e); transform: translateY(calc((1 - var(--e)) * 16px)); }
+.xs .mv { transform: translate(calc(var(--e) * var(--x, 0px)), calc(var(--e) * var(--y, 0px))); } /* the scroll carries it from its place to --x, --y */
+.xs .fly { opacity: var(--e); transform: translate(calc((1 - var(--e)) * (1 - var(--e)) * var(--x, 0px)), calc((1 - var(--e)) * (1 - var(--e)) * var(--y, 0px))) rotate(calc((1 - var(--e)) * var(--r, 0deg))); }
+/* alive while its story is the current one (.xp-live on the screen, from experience.js); never with reduced motion */
+.xs .run { fill: none; stroke: var(--xs-live); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0.01px 100px; opacity: 0; }
+.xs .run.sm { stroke-width: 6.5; }
+html.js:not(.rm) .xp-live .xs .run { animation: xs-ride var(--cy) linear calc(var(--at, 0) * 1s) infinite; }
+html.js:not(.rm) .xp-live .xs .run.q { animation-name: xs-ride-q; }
+html.js:not(.rm) .xp-live .xs .run.s { animation-name: xs-ride-s; }
+html.js:not(.rm) .xp-live .xs .pu { animation: xs-pulse var(--cy) ease-out calc(var(--at, 0) * 1s) infinite; }
+html.js:not(.rm) .xp-live .xs .bl { animation: xs-blink var(--cy) ease-out calc(var(--at, 0) * 1s) infinite; }
+html.js:not(.rm) .xp-live .xs .hand { animation: xs-turn var(--cy) steps(12) infinite; }
+html.js:not(.rm) .xp-live .xs .scan { animation: xs-scan var(--cy) var(--ease-a) infinite; }
+@keyframes xs-ride { 0% { stroke-dashoffset: 0; opacity: 1; } 29% { opacity: 1; } 30%, 100% { stroke-dashoffset: -100px; opacity: 0; } }
+@keyframes xs-ride-q { 0% { stroke-dashoffset: 0; opacity: 1; } 11% { opacity: 1; } 12%, 100% { stroke-dashoffset: -100px; opacity: 0; } }
+@keyframes xs-ride-s { 0% { stroke-dashoffset: 0; opacity: 1; } 59% { opacity: 1; } 60%, 100% { stroke-dashoffset: -100px; opacity: 0; } }
+@keyframes xs-pulse { 0%, 9%, 100% { transform: scale(1); } 3.5% { transform: scale(1.14); } }
+@keyframes xs-blink { 0%, 12%, 100% { opacity: 1; } 5% { opacity: 0.25; } }
+@keyframes xs-turn { to { transform: rotate(360deg); } }
+@keyframes xs-scan { 0%, 100% { transform: translateY(0); opacity: 0; } 6% { opacity: 1; } 40% { transform: translateY(var(--y, 0px)); opacity: 1; } 46% { transform: translateY(var(--y, 0px)); opacity: 0; } }
+
+/* ===== 2 SHARED ===== */
+.exp[data-look] {
+  --xp-card: color-mix(in srgb, var(--ground) 40%, #fff); --xp-text: var(--ink); --xp-soft: var(--ink-soft);
+  --xp-chip: var(--field-soft); --xp-rule: color-mix(in srgb, var(--ink) 14%, transparent);
+  --xp-shadow: color-mix(in srgb, var(--ink) 50%, transparent); --xp-veil: var(--ground);
+  --xp-screen: var(--window); --xp-screen-edge: var(--edge, transparent); --xp-bar: var(--on-dark-soft); --xp-bar-on: var(--on-dark);
+  --xp-slot: var(--field); --xp-done: var(--ink); --xp-done-text: var(--ground); --xp-tick: var(--accent);
+  --xs-grid: color-mix(in srgb, var(--on-dark-soft) 20%, transparent); --xs-line: var(--on-dark-soft);
+  --xs-dim: color-mix(in srgb, var(--on-dark-soft) 42%, transparent); --xs-fill: color-mix(in srgb, var(--on-dark-soft) 20%, var(--xp-screen));
+  --xs-solid: var(--on-dark); --xs-live: var(--accent); --xs-ok: var(--glow, #5cbeb0);
+  --xs-paper: var(--xp-screen); --xs-cut: var(--xp-screen); --xs-on-live: var(--xp-screen); --xs-live-line: var(--xs-live); --xs-live-edge: transparent; --xs-fill-edge: transparent; --xs-block: var(--xs-fill); --xs-block-edge: transparent; --xp-mark: var(--xp-tick);
+  --xp-r: 28px; --xp-h: clamp(28px, 3.3vw, 48px); --xp-p: clamp(17px, 1.4vw, 21px);
+}
+/* proposed dark values (the Experience designer's; the dark-mode owner may tune them in dark.css, which is loaded later) */
+html[data-look="mint"][data-theme="dark"] .exp[data-look] { --xp-card: var(--field-soft); --xp-chip: color-mix(in srgb, var(--field) 70%, var(--field-soft)); --xp-shadow: rgba(0, 0, 0, 0.7); --xp-slot: color-mix(in srgb, var(--field) 85%, var(--ink-soft)); }
+html[data-look="night"] .exp[data-look] { --xp-card: var(--field-soft); --xp-shadow: rgba(0, 0, 0, 0.7); }
+.exp[data-look] .track { display: none; }
+.exp[data-look] .story .mm-mini { display: none !important; } /* the module maps' story-card option belongs to the approved track */
+body .exp[data-xp="mon"] .exp-sticky .step-no, body .exp[data-xp="list"] .exp-sticky .step-no { opacity: 1; } /* not held, so the header is not over it */
+/* the screen: a dark window with a dotted ground; the picture is fitted inside it */
+.exp[data-look] .xp-screen { display: block; position: relative; border-radius: calc(var(--xp-r) - 10px); overflow: hidden; contain: paint; aspect-ratio: 500 / 400;
+  background: radial-gradient(circle at 1.5px 1.5px, var(--xs-grid) 1.1px, transparent 1.6px) 0 0 / 22px 22px, var(--xp-screen); box-shadow: inset 0 0 0 1px var(--xp-screen-edge); }
+.exp[data-look] .xp-screen svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the tag: the story's number and its short name */
+.exp[data-look] .xp-tag { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--xp-soft); white-space: nowrap; }
+.exp[data-look] .xp-tag b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--xp-text); }
+.exp[data-look] .xp-tag i { width: 18px; height: 2px; border-radius: 2px; background: var(--xp-mark); }
+.exp[data-look] .story h3 { font-size: var(--xp-h); line-height: 1.06; }
+.exp[data-look] .story p { font-size: var(--xp-p); line-height: 1.45; max-width: 52ch; }
+.exp[data-look] .story-panel { background: none; padding: 0; border-radius: 0; }
+.exp[data-look] .chips { gap: 7px; margin-top: 18px; }
+.exp[data-look] .chip { background: var(--xp-chip); color: var(--xp-text); }
+/* the still list: reduced motion (and a window too short to hold a sheet). Sheets in a column, each picture complete */
+body .exp[data-xp="list"] { height: auto; }
+.exp[data-xp="list"] .exp-sticky { position: static; display: block; height: auto; padding: 0; overflow: visible; }
+.exp[data-xp="list"] .exp-head { padding: clamp(110px, 15vw, 220px) var(--pad) 0; }
+.exp[data-xp="list"] .stories, .exp[data-xp="pile"] .stories { display: block; min-height: 0; padding: 0 var(--pad); margin-top: 40px; }
+.exp[data-xp="list"] .story, .exp[data-xp="pile"] .story { position: relative; inset: auto; display: grid; grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr); grid-template-rows: auto auto 1fr; column-gap: clamp(20px, 3vw, 44px); row-gap: 0; align-items: start;
+  padding: 12px; margin: 0 0 16px; border-radius: var(--xp-r); background: var(--xp-card); color: var(--xp-text); opacity: 1; transform: none; pointer-events: auto; transition: none; box-shadow: 0 30px 54px -38px var(--xp-shadow); }
+.exp[data-xp="list"] .story + .story, .exp[data-xp="pile"] .story + .story { margin-top: 0; }
+.exp[data-xp="list"] .xp-screen, .exp[data-xp="pile"] .xp-screen { grid-column: 1; grid-row: 1 / -1; }
+.exp[data-xp="list"] .xp-tag, .exp[data-xp="pile"] .xp-tag { grid-column: 2; grid-row: 1; padding: 18px 18px 0 0; }
+.exp[data-xp="list"] .story h3, .exp[data-xp="pile"] .story h3 { grid-column: 2; grid-row: 2; padding: 14px 18px 0 0; }
+.exp[data-xp="list"] .story-panel, .exp[data-xp="pile"] .story-panel { grid-column: 2; grid-row: 3; padding: 14px 18px 18px 0; }
+@media (max-width: 900px) {
+  .exp[data-look] { --xp-r: 24px; --xp-h: clamp(25px, 6.9vw, 32px); --xp-p: 16.5px; }
+  .exp[data-xp="list"] .story, .exp[data-xp="pile"] .story { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding: 10px; }
+  .exp[data-xp="list"] .xp-screen, .exp[data-xp="pile"] .xp-screen { grid-column: 1; grid-row: auto; aspect-ratio: 500 / 330; }
+  .exp[data-xp="list"] .xp-tag, .exp[data-xp="pile"] .xp-tag, .exp[data-xp="list"] .story h3, .exp[data-xp="pile"] .story h3, .exp[data-xp="list"] .story-panel, .exp[data-xp="pile"] .story-panel { grid-column: 1; grid-row: auto; padding-left: 10px; padding-right: 10px; }
+  .exp[data-xp="list"] .story-panel, .exp[data-xp="pile"] .story-panel { padding-bottom: 12px; }
+  .exp[data-xp="list"] .xp-screen, .exp[data-xp="pile"] .xp-screen { order: -2; } /* the picture first, then the tag, the title and the words */
+  .exp[data-xp="list"] .xp-tag, .exp[data-xp="pile"] .xp-tag { order: -1; padding-top: 16px; }
+}
+
+/* ===== 3 LOOK A: "Deck" ===== */
+/* deck (the section holds the screen): heading and role on the left, the five slots on the right, the sheets below */
+body.pinned .exp[data-xp="deck"] .exp-sticky { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 28px; justify-content: stretch; padding: clamp(84px, 11vh, 100px) var(--pad) clamp(26px, 5vh, 52px); }
+body.pinned .exp[data-xp="deck"] .exp-head { grid-column: 1; grid-row: 1; align-self: end; }
+body.pinned .exp[data-xp="deck"] .h-xl { font-size: min(var(--t-xl), 8.4vh); }
+body.pinned .exp[data-xp="deck"] .exp-role { margin-top: clamp(4px, 1vh, 12px); font-size: clamp(15px, min(1.3vw, 2.3vh), 20px); }
+.exp[data-xp="deck"] .xp-slots { display: flex; grid-column: 2; grid-row: 1; align-self: end; justify-self: end; gap: 8px; margin: 0 0 4px; }
+.exp[data-xp="deck"] .xp-slots li { position: relative; display: flex; flex-direction: column; justify-content: space-between; width: clamp(108px, 9.6vw, 148px); height: clamp(50px, 7.4vh, 64px); padding: 9px 10px; border-radius: 14px; white-space: nowrap; font-size: clamp(11px, 0.95vw, 13.5px); line-height: 1.1; font-weight: 600; color: var(--xp-soft); background: color-mix(in srgb, var(--ground) 84%, transparent); box-shadow: inset 0 0 0 1.5px var(--xp-slot); transition: color 0.3s var(--ease-a), box-shadow 0.3s var(--ease-a); }
+.exp[data-xp="deck"] .xp-slots li::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--xp-done); opacity: var(--done, 0); }
+.exp[data-xp="deck"] .xp-slots li > * { position: relative; }
+.exp[data-xp="deck"] .xp-slots b { font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.exp[data-xp="deck"] .xp-slots svg { position: absolute; right: 9px; top: 8px; width: 16px; height: 16px; fill: none; stroke: var(--xp-tick); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: var(--done, 0); transform: scale(calc(0.4 + 0.6 * var(--done, 0))); }
+/* the current slot: an amber outline, and a thin line along its foot that grows while its sheet is being read (how far to the hand-over) */
+.exp[data-xp="deck"] .xp-slots li::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--xp-mark); transform: scaleX(var(--u, 0)); transform-origin: 0 50%; opacity: calc(1 - var(--done, 0)); }
+.exp[data-xp="deck"] .xp-slots li.cur { color: var(--xp-text); box-shadow: inset 0 0 0 2px var(--xp-mark); }
+.exp[data-xp="deck"] .xp-slots li.done { color: var(--xp-done-text); box-shadow: inset 0 0 0 1.5px transparent; }
+body.pinned .exp[data-xp="deck"] .stories { grid-column: 1 / -1; grid-row: 2; position: relative; min-height: 0; margin-top: calc(var(--peek) * 2 + clamp(14px, 2.6vh, 26px)); --peek: clamp(20px, 3.4vh, 30px); }
+body.pinned .exp[data-xp="deck"] .story { --gut: clamp(24px, 2.8vw, 44px); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 0;
+  padding: calc(var(--peek) + 6px) clamp(24px, 2.6vw, 40px) 18px calc(44% + var(--gut)); border-radius: var(--xp-r); background: var(--xp-card); color: var(--xp-text);
+  box-shadow: 0 34px 60px -38px var(--xp-shadow), 0 -1px 0 0 var(--xp-rule); opacity: 1; transform: none; transform-origin: 50% 0; pointer-events: auto; transition: none; will-change: transform; }
+body.pinned .exp[data-xp="deck"] { --xp-h: clamp(26px, min(3vw, 5.2vh), 48px); --xp-p: clamp(15px, min(1.38vw, 2.3vh), 21px); }
+/* the screen fills the sheet's left side; the tag sits in the sheet's top strip, the part of a waiting sheet that shows above the one in front */
+body.pinned .exp[data-xp="deck"] .xp-screen { position: absolute; left: 12px; top: 12px; bottom: 12px; width: calc(44% - 12px); height: auto; aspect-ratio: auto; }
+body.pinned .exp[data-xp="deck"] .xp-tag { position: absolute; left: calc(44% + var(--gut)); top: 0; height: calc(var(--peek) + 4px); }
+body.pinned .exp[data-xp="deck"] .story-panel { padding-top: clamp(10px, 2.2vh, 22px); }
+body.pinned .exp[data-xp="deck"] .story p { max-width: none; color: var(--xp-soft); }
+body.pinned .exp[data-xp="deck"] .chips { margin-top: clamp(12px, 2.2vh, 22px); }
+body.pinned .exp[data-xp="deck"] .chip { font-size: clamp(12.5px, 1.7vh, 14px); }
+.exp[data-xp="deck"] .xp-veil, .exp[data-xp="pile"] .xp-veil { display: block; position: absolute; inset: 0; border-radius: inherit; background: var(--xp-veil); opacity: 0; pointer-events: none; }
+.exp[data-xp="deck"] .story.xp-out .xp-veil { background: var(--xp-done); }
+/* A's colours (owner, 6 Dec: the dark screen in the white sheet clashed on the light page). Light theme: the picture
+   sits on a soft mint panel, like the "What I do" cards and the light Skills web: ink lines, sage second lines, amber
+   for what is live, and the deeper amber wherever amber is only a thin line or ring (3:1 on the panel and on paper).
+   Every value is one of the page's tokens or a mix of them. Measured: design/shots/experience/contrast.json. */
+.exp[data-look="a"] {
+  --xp-sage: color-mix(in srgb, var(--ink-soft) 62%, var(--field));    /* the Skills web's sage */
+  --xp-mark: color-mix(in srgb, var(--accent) 66%, var(--ink));        /* the deeper amber: tag dash, current slot's ring and foot line, thin amber lines in a picture */
+  --xp-screen: var(--field-soft); --xp-slot: var(--xp-sage);
+  --xs-grid: color-mix(in srgb, var(--xp-sage) 30%, transparent); --xs-line: var(--ink); --xs-dim: var(--xp-sage);
+  --xs-fill: var(--field); --xs-fill-edge: var(--xp-sage); --xs-block: var(--xp-card); --xs-block-edge: var(--xp-sage); --xs-solid: var(--ink); --xs-paper: var(--xp-card); --xs-cut: var(--xp-card); --xs-on-live: var(--ink);
+  --xs-live: var(--accent); --xs-live-line: var(--xp-mark); --xs-live-edge: var(--xp-mark); --xs-ok: color-mix(in srgb, var(--glow, #5cbeb0) 45%, var(--ink));
+}
+/* dark theme: the dark tones stay. The sheet one step above the page and the screen one step below it, so the screen
+   still reads as a screen on the sheet; the picture in light lines on it, amber as it is (8:1 there) */
+html[data-look="mint"][data-theme="dark"] .exp[data-look="a"] {
+  --xp-card: color-mix(in srgb, var(--field) 42%, var(--field-soft)); --xp-screen: color-mix(in srgb, var(--dark) 72%, var(--ground)); --xp-chip: color-mix(in srgb, var(--field) 80%, var(--ink-soft));
+  --xp-mark: var(--accent); --xp-slot: color-mix(in srgb, var(--ink-soft) 55%, var(--field)); /* an empty slot's outline: 3:1 and more on the dark ground */
+  --xp-tick: color-mix(in srgb, var(--accent) 66%, var(--on-accent)); /* a done slot is light in the dark theme, so its tick is the deeper amber */
+  --xs-grid: color-mix(in srgb, var(--on-dark-soft) 20%, transparent); --xs-line: var(--on-dark-soft); --xs-dim: color-mix(in srgb, var(--on-dark-soft) 54%, transparent);
+  --xs-fill: color-mix(in srgb, var(--on-dark-soft) 20%, var(--xp-screen)); --xs-fill-edge: transparent; --xs-block: var(--xs-fill); --xs-block-edge: transparent; --xs-solid: var(--on-dark); --xs-paper: var(--xp-screen); --xs-cut: var(--xp-screen); --xs-on-live: var(--xp-screen);
+  --xs-live-line: var(--accent); --xs-live-edge: transparent; --xs-ok: var(--glow);
+}
+/* pile (phones, touch): each sheet stays where it stops and the next one slides up over it */
+.exp[data-xp="pile"] .story { position: sticky; top: var(--xp-top, 72px); transform-origin: 50% 0; box-shadow: 0 -14px 30px -22px var(--xp-shadow), 0 30px 54px -38px var(--xp-shadow); }
+.exp[data-xp="pile"] .stories { padding-bottom: 8px; }
+
+/* ===== 4 LOOK B: "Monitor" ===== */
+/* B's own tokens, on top of part 2's (design/shots/dark/TOKENS.md lists them): the veil over the looping background,
+   the ground that hides the words passing behind the strip, the mark on the bar, the light that says "running",
+   and how far a story steps back while it waits (0.64 keeps its words at 4.6:1 on the light ground and 7:1 on the dark one) */
+.exp[data-look="b"] { --xpb-veil: color-mix(in srgb, var(--ground) 88%, transparent); --xpb-cap: var(--ground); --xpb-mark: var(--xs-live); --xpb-run: var(--xs-ok); --xpb-wait: 0.64; }
+body .exp[data-look="b"] { height: auto; }
+.exp[data-xp="mon"] .exp-sticky, .exp[data-xp="strip"] .exp-sticky { position: static; height: auto; overflow: visible; }
+/* mon: the heading across, then two columns: the monitor (it stays, in the middle of the window's height) and the stories */
+.exp[data-xp="mon"] .exp-sticky { display: grid; grid-template-columns: minmax(0, 0.47fr) minmax(0, 0.53fr); column-gap: clamp(36px, 5vw, 84px); align-items: start; padding: 0 var(--pad) 4vh; }
+.exp[data-xp="mon"] .exp-head { grid-column: 1 / -1; padding: clamp(110px, 15vw, 220px) 0 clamp(28px, 6vh, 64px); }
+.exp[data-xp="mon"] .xp-side { display: block; grid-column: 1; grid-row: 2; position: sticky; top: max(84px, calc(50vh - var(--side-h, 560px) / 2)); }
+.exp[data-xp="mon"] .stories { grid-column: 2; grid-row: 2; min-height: 0; padding: 0; margin-top: 0; }
+.exp[data-xp="mon"] .story + .story { margin-top: 0; }
+.exp[data-xp="mon"] { --xp-h: clamp(30px, 3.7vw, 58px); --xp-p: clamp(18px, 1.5vw, 22px); }
+.exp[data-xp="mon"] .story { position: relative; inset: auto; display: flex; flex-direction: column; justify-content: center; gap: 0; min-height: min(76vh, 760px); padding: 5vh 0; opacity: var(--xpb-wait); transform: none; pointer-events: auto; transition: opacity 0.45s var(--ease-a); }
+.exp[data-xp="mon"] .story.xp-on { opacity: 1; }
+/* the first story starts level with the top of the monitor, so the two come up the screen as one row */
+.exp[data-xp="mon"] .story:first-child { justify-content: flex-start; min-height: min(56vh, 560px); padding-top: 0; }
+.exp[data-xp="mon"] .xp-tag, .exp[data-xp="strip"] .xp-tag { order: -1; margin-bottom: clamp(14px, 2.4vh, 22px); }
+.exp[data-xp="mon"] .story:first-child .xp-tag { margin-top: 6px; }
+/* the story at the reading line: full strength, and the amber dash of its tag grows */
+.exp[data-xp="mon"] .xp-tag i { transition: width 0.45s var(--ease-a); }
+.exp[data-xp="mon"] .story.xp-on .xp-tag { color: var(--xp-text); }
+.exp[data-xp="mon"] .story.xp-on .xp-tag i { width: 44px; }
+.exp[data-xp="mon"] .story-panel { margin-top: clamp(16px, 2.6vh, 26px); }
+.exp[data-xp="mon"] .chips { margin-top: 22px; }
+/* the monitor: every story's screen on top of the other; experience.js slides them with the scroll; a bar of names below */
+.exp[data-look="b"] .xp-mon { position: relative; border-radius: var(--xp-r); background: var(--xp-screen); box-shadow: 0 40px 70px -44px var(--xp-shadow); overflow: hidden; }
+.exp[data-look="b"] .xp-mon::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--xp-screen-edge); pointer-events: none; } /* the 1 px line of the dark theme, above the screens */
+.exp[data-look="b"] .xp-view { position: relative; overflow: hidden; aspect-ratio: 500 / 400; max-height: calc(100vh - 84px - 44px - 46px); margin: 0 auto; }
+.exp[data-look="b"] .xp-view .xp-screen { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; will-change: transform; }
+/* the light in the screen's corner: a ring while the scroll is still building the picture, lit (with a slow ripple) while the system runs */
+.exp[data-look="b"] .xp-view::before, .exp[data-look="b"] .xp-view::after { content: ""; position: absolute; z-index: 2; right: 16px; top: 16px; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; }
+.exp[data-look="b"] .xp-view::after { box-shadow: inset 0 0 0 1.5px var(--xs-dim); transition: background-color 0.3s var(--ease-a), box-shadow 0.3s var(--ease-a); }
+.exp[data-look="b"] .xp-run .xp-view::after { background-color: var(--xpb-run); box-shadow: inset 0 0 0 1.5px var(--xpb-run); }
+.exp[data-look="b"] .xp-view::before { background: var(--xpb-run); opacity: 0; }
+html.js:not(.rm) .exp[data-look="b"] .xp-run .xp-view::before { animation: xpb-ripple 2.6s var(--ease-a) infinite; }
+@keyframes xpb-ripple { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(3.4); opacity: 0; } }
+/* the bar: the five names in a row, at least 14 px apart (the numbers are on the stories' tags). Its three forms:
+   the row; the tight row when the names do not fit; the list beside the screen on a tablet (further down) */
+.exp[data-look="b"] .xp-bar { position: relative; display: flex; justify-content: space-between; gap: 14px; height: 46px; padding: 0 clamp(14px, 1.6vw, 22px); align-items: center; font-size: clamp(11px, 0.92vw, 13px); line-height: 1.2; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; color: var(--xp-bar); box-shadow: inset 0 1px 0 var(--xs-grid); }
+.exp[data-look="b"] .xp-bar li { display: flex; align-items: center; transition: color 0.3s var(--ease-a); }
+.exp[data-look="b"] .xp-bar li b { display: none; font-variant-numeric: tabular-nums; }
+.exp[data-look="b"] .xp-bar li.cur, .exp[data-look="b"] .xp-bar li.past { color: var(--xp-bar-on); }
+.exp[data-look="b"] .xp-bar i { position: absolute; left: 0; top: -1px; width: 100px; height: 3px; border-radius: 3px; background: var(--xpb-mark); transform-origin: 0 50%; will-change: transform; }
+/* tight: no room for five names in a row, so the five numbers stand in for them and only the story at the reading line
+   is written out. experience.js sets --w (0..1) on each name and --nw (its own width): the scroll closes one name and opens the next */
+.exp[data-look="b"] .xp-bar.xp-tight li b { display: block; }
+.exp[data-look="b"] .xp-bar.xp-tight li span { overflow: hidden; width: calc(var(--w, 0) * var(--nw, 0px)); margin-left: calc(var(--w, 0) * 0.45em); opacity: clamp(0, calc(var(--w, 0) * 2.5 - 1), 1); }
+/* the looping background runs behind the page: a soft veil of the ground's colour keeps its lines faint behind the
+   stories' words. mon: only behind the column of stories, with feathered edges, so the loop and the companion in the
+   left margin stay as they are around the monitor. strip: across the section */
+.exp[data-xp="mon"] .stories { isolation: isolate; }
+html.loop-on .exp[data-xp="mon"] .stories::before { content: ""; position: absolute; z-index: -1; inset: 3vh -1vw; border-radius: 48px; background: var(--xpb-veil); box-shadow: 0 0 70px 46px var(--xpb-veil); pointer-events: none; }
+html.loop-on .exp[data-xp="strip"] .exp-sticky { background: linear-gradient(transparent, var(--xpb-veil) 200px, var(--xpb-veil) calc(100% - 160px), transparent); }
+/* mon in a low or narrow window (a phone lying on its side, a small browser window): smaller words, a closer gap */
+@media (max-width: 900px) {
+  .exp[data-xp="mon"] { --xp-h: clamp(23px, 3.5vw, 30px); --xp-p: 16.5px; }
+  .exp[data-xp="mon"] .exp-sticky { column-gap: clamp(24px, 4vw, 36px); }
+  .exp[data-xp="mon"] .exp-head { padding-top: clamp(96px, 13vw, 120px); }
+}
+/* strip (phones, touch): the monitor is a strip that stays at the top; the stories pass under it. It lets go a third
+   of a screen before the section ends (its bottom margin, taken back by the stories), so it leaves with the last story */
+.exp[data-xp="strip"] .exp-sticky { display: flex; flex-direction: column; padding: 0; }
+.exp[data-xp="strip"] .exp-head { order: 0; }
+.exp[data-xp="strip"] .xp-side { display: block; order: 1; position: sticky; top: 0; z-index: 3; margin: 30px 0 34vh; padding: 8px var(--pad) 0; transform: translate3d(0, var(--xp-drop, 0px), 0); will-change: transform; } /* --xp-drop: experience.js, the step down below the header while it shows */
+.exp[data-xp="strip"] .xp-side::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 26px; background: linear-gradient(var(--xpb-cap), transparent); pointer-events: none; }
+.exp[data-xp="strip"] .xp-side::before { content: ""; position: absolute; inset: calc(-1px - var(--xp-drop, 0px)) 0 22px; background: var(--xpb-cap); } /* hides the words passing behind and above the strip */
+.exp[data-xp="strip"] .xp-mon { --xp-r: 20px; }
+.exp[data-xp="strip"] .xp-view { aspect-ratio: auto; height: clamp(170px, 27vh, 250px); max-height: none; }
+.exp[data-xp="strip"] .xp-view::before, .exp[data-xp="strip"] .xp-view::after { right: 13px; top: 13px; width: 7px; height: 7px; }
+.exp[data-xp="strip"] .xp-bar { height: 34px; font-size: 11px; }
+.exp[data-xp="strip"] .stories { order: 2; display: block; min-height: 0; padding: 0 var(--pad); margin-top: calc(8px - 34vh); }
+.exp[data-xp="strip"] .story { position: relative; inset: auto; display: flex; flex-direction: column; gap: 0; padding: 34px 0 30px; min-height: 52vh; opacity: 1; transform: none; pointer-events: auto; transition: none; }
+.exp[data-xp="strip"] .story + .story { margin-top: 0; background: linear-gradient(var(--xp-rule), var(--xp-rule)) top / 100% 1px no-repeat; } /* the hairline between two stories (a background, not a shadow: a shadow drew a second line down a box that starts on a part of a pixel) */
+.exp[data-xp="strip"] .story-panel { margin-top: 14px; }
+/* strip on a tablet held upright: the screen keeps its shape on the left, the five names are a list beside it and the mark runs down the list */
+@media (min-width: 680px) {
+  .exp[data-xp="strip"] .xp-mon { --xp-r: 24px; display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .exp[data-xp="strip"] .xp-view { height: clamp(250px, 31vh, 340px); aspect-ratio: 500 / 400; margin: 0; }
+  .exp[data-xp="strip"] .xp-bar { flex-direction: column; justify-content: center; align-items: stretch; gap: 0; height: auto; padding: 0 clamp(20px, 3.4vw, 34px); font-size: clamp(15px, 2.1vw, 18px); box-shadow: inset 1px 0 0 var(--xs-grid); }
+  .exp[data-xp="strip"] .xp-bar li { height: clamp(38px, 5vh, 50px); }
+  .exp[data-xp="strip"] .xp-bar li b { display: block; }
+  .exp[data-xp="strip"] .xp-bar li span { margin-left: 0.7em; }
+  .exp[data-xp="strip"] .xp-bar i { left: 0; top: 0; width: 3px; height: 100px; transform-origin: 50% 0; }
+  .exp[data-xp="strip"] .xp-side { padding-top: 10px; }
+  /* and a story uses the width: its tag across, the title on the left, the words and chips on the right */
+  .exp[data-xp="strip"] { --xp-h: clamp(30px, 4.6vw, 40px); --xp-p: 18px; }
+  .exp[data-xp="strip"] .story { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr); grid-template-rows: auto 1fr; column-gap: clamp(24px, 4vw, 40px); align-content: start; padding: 44px 0 40px; min-height: 46vh; }
+  .exp[data-xp="strip"] .xp-tag { grid-column: 1 / -1; grid-row: 1; }
+  .exp[data-xp="strip"] .story h3 { grid-column: 1; grid-row: 2; }
+  .exp[data-xp="strip"] .story-panel { grid-column: 2; grid-row: 2; margin-top: 0.35em; }
+}
+/* ---------- end EXPERIENCE LOOK ---------- */

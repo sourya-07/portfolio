@@ -1,0 +1,178 @@
+/* ================= DARK MODE (demo, 6 Dec; K1a) =================
+   A plain dark mode for the Mint look: no clock, no hours. <html data-theme="light|dark"> is set by a script in <head>
+   before the first paint (theme-head.js): the saved choice (localStorage "theme"), else the device.
+   dark.js flips it: the sun/moon pill in the header, Demo controls "Theme", ?theme=light|dark.
+   Parts:
+     1 TOKENS     the new tokens with their light values (what was a raw colour before), then the dark block
+     2 REWIRE     rules that held a raw colour now read a token (light looks exactly as before)
+     3 DARK ONLY  the few rules dark needs beyond its tokens
+     4 PILL       the sun/moon pill
+     5 FOCUS      the thin dark line outside the amber focus ring (light Mint)
+     6 FADE       the 600 ms cross-fade on a flip
+     K1b          3D tokens (the 3D designer's block, at the end)
+   This file is last in build.mjs, so at equal weight its rules win over styles.css, extras.css and areas.css.
+   The contract with the 3D side is in design/shots/dark/TOKENS.md. */
+
+/* ===== 1 TOKENS ===== */
+/* every look gets the new names, with the values that were written out in the rules before */
+html {
+  --glow: #5cbeb0;                 /* mint light: halo, rim light, pipeline lines, glass tint (3D); window edge, wipe line (CSS) */
+  --paper: #fbfbf8;                /* paper-coloured 3D objects */
+  --bezel: #15181a;                /* the laptop's frame */
+  --edge: transparent;             /* 1px line that lets a dark panel show on a dark ground */
+  --window-edge: transparent;      /* the thin mint line round the hero window */
+  --ribbon: var(--accent);         /* the ribbon behind About */
+  --rail-dim: rgba(242, 244, 239, 0.34); /* the step rail's line and dots over a dark ground */
+  --cur: #0f1f1a; --cur-halo: rgba(242, 244, 239, 0.95); /* cursor dot and ring, and the line round them */
+  --err: #ff6b57; --err-text: #ff9a8a; /* form errors (the form is dark in both themes) */
+  --dark-soft: #3d4c47;            /* soft text on an --on-dark chip */
+  --focus-edge: transparent; --focus-gap: transparent; /* see 5 FOCUS */
+  --focus-line: var(--accent); --focus-line-w: 3px; --focus-wash: transparent; /* the same, for a text link inside a sentence */
+}
+html[data-look="mint"] { --focus-edge: var(--ink); --focus-gap: var(--ground); --focus-line: var(--ink); --focus-line-w: 2px; --focus-wash: color-mix(in srgb, var(--accent) 38%, transparent); }
+
+/* the dark version of Mint: forest green-black ground, the same amber for actions.
+   Ratios are measured in design/shots/dark/index.html (text 4.5:1, controls and state marks 3:1). */
+html[data-look="mint"][data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0c1512;
+  --ink: #eef2ed;
+  --ink-soft: #a9bab4;
+  --field: #24403a;
+  --field-soft: #15231f;
+  --accent: #e8a020;
+  --on-accent: #0f1f1a;
+  --dark: #040907;                 /* still deeper than the ground, so the laptop zoom goes somewhere */
+  --dark-panel: #10201b;
+  --on-dark: #f2f4ef;
+  --on-dark-soft: #a9bab4;
+  --window: #13241f;               /* a lit room at night: one step above the ground */
+  --glow: #7fe3c4;
+  --paper: #e9efec;
+  --bezel: #2a3431;
+  --edge: color-mix(in srgb, var(--on-dark) 12%, transparent);
+  --window-edge: color-mix(in srgb, var(--glow) 28%, transparent);
+  --ribbon: color-mix(in srgb, var(--accent) 50%, #000); /* a dimmed amber: 2.6:1 on the ground (amber on paper is 2:1), and text crossing it keeps 6.4:1 */
+  --cur: #f2f4ef; --cur-halo: rgba(7, 16, 13, 0.9);
+  --focus-edge: transparent; --focus-gap: transparent; --focus-line: var(--accent); --focus-line-w: 3px; --focus-wash: transparent; /* amber on the dark ground is 8:1 by itself */
+  /* Daylight becomes Moonlight: the same soft fields, much quieter */
+  --bg-mint: rgba(92, 190, 176, 0.07); --bg-warm: rgba(246, 168, 34, 0.05);
+  /* Background C: the room tints come from the tokens again (Mint light writes them out) */
+  --room-warm: color-mix(in srgb, var(--accent) 4%, var(--ground)); --room-mint: color-mix(in srgb, var(--field) 22%, var(--ground));
+  --room-sand: color-mix(in srgb, var(--accent) 2%, var(--ground)); --room-cool: color-mix(in srgb, var(--field) 30%, var(--ground));
+  --grain: 0.1;
+  /* the Skills web (its --web-* tokens are in the SKILLS TONE block of extras.css): in dark it is the night window, as
+     it was. One change: the groups that are not lit no longer step back by opacity (their words fell to 2.6:1); they
+     get flatter fills and soft text instead, 5:1 and more */
+  --web-dim-opacity: 1;
+  --web-dim-hub-bg: color-mix(in srgb, var(--on-dark) 7%, var(--window));
+  --web-dim-node-bg: color-mix(in srgb, var(--on-dark) 4%, var(--window));
+  --web-dim-ink: color-mix(in srgb, var(--on-dark-soft) 85%, var(--window));
+}
+html[data-look="mint"][data-theme="dark"].loop-on[data-loop="tunnel"] { --bg-mint: rgba(92, 190, 176, 0.035); --bg-warm: rgba(246, 168, 34, 0.025); }
+
+/* ===== 2 REWIRE ===== */
+.laptop { border-color: var(--bezel); }
+.field.bad input, .field.bad textarea { border-color: var(--err); }
+.field .err { color: var(--err-text); }
+.rail.dark { --rail-line: var(--rail-dim); }
+.mm-dark .mm-core span { color: var(--dark-soft); }
+@media (min-width: 901px) { .ribbon path { stroke: var(--ribbon); } } /* narrower screens keep their soft ribbon */
+/* the hero window: its mask of ground, plus the edge line (no pixels in light) */
+.hero-window { box-shadow: inset 0 0 0 1px var(--window-edge), 0 0 0 200vmax var(--ground); }
+html.loop-on .hero-window { box-shadow: inset 0 0 0 1px var(--window-edge); }
+/* dark panels standing on the page: the module maps of Projects B and the Skills web */
+.mm-dark .mm-grid, .skills[data-mode="web"] .web { box-shadow: inset 0 0 0 1px var(--edge); }
+
+/* ===== 3 DARK ONLY ===== */
+/* the menu card would vanish on the ground: it sits on the field, its rows step down to field-soft */
+html[data-theme="dark"] .menu-card { background: var(--field); }
+/* the step rail: the dark-ground values everywhere, and its label is a light pill, so the number is not amber */
+html[data-theme="dark"] .rail { --rail-line: var(--rail-dim); }
+html[data-theme="dark"] .rail-label b { color: inherit; }
+/* the cursor: a light dot and ring with a dark line round them (light has it the other way round) */
+html[data-theme="dark"] .cur-dot i { background: var(--cur); box-shadow: 0 0 0 1.5px var(--cur-halo); }
+html[data-theme="dark"] .cur-ring i { border-color: var(--cur); box-shadow: 0 0 0 1.5px var(--cur-halo); }
+/* thin, quiet things that sink into the dark ground get one step more: the Experience track and the outlined word behind a project */
+html[data-theme="dark"] .track-bar { background: color-mix(in srgb, var(--field) 70%, var(--ground)); }
+html[data-theme="dark"] .pj-words span { -webkit-text-stroke-color: color-mix(in srgb, var(--field) 85%, var(--ground)); }
+/* the unlit footer name: as far from the footer's ground as it is in light */
+html[data-theme="dark"] footer .foot-name { --foot-dim: color-mix(in srgb, var(--on-dark-soft) 24%, var(--dark)); }
+/* the loader wipe uncovers a dark page, so its edge carries a 2px line of mint light */
+html[data-theme="dark"] #loader::after { content: ""; position: absolute; inset: 0; border-left: 2px solid var(--glow); opacity: 0; pointer-events: none; }
+html[data-theme="dark"] #loader.out::after { opacity: 1; transform: translateX(100%); transition: transform 0.55s var(--ease-b); }
+/* Background B: the paper grain is drawn dark; on the dark ground it is turned light */
+html[data-theme="dark"] .bg-grain { filter: invert(1); }
+/* the Skills web when its dark tone is chosen (?skillsTone=dark): those rules do not read the --web-dim-* tokens and
+   step the unlit groups back to 34% (2.6:1). In the dark theme both tones get the same unlit look: full strength,
+   flatter fills, soft text. A skill that is pointed at or focused keeps its own bright look. */
+html[data-theme="dark"] .web.has-lit .web-hub:not(.lit) i { opacity: 1; background: var(--web-dim-hub-bg); color: var(--web-dim-ink); }
+html[data-theme="dark"] .web.has-lit .web-node:not(.lit) i { opacity: 1; }
+html[data-theme="dark"] .web.has-lit .web-node:not(.lit):not(.hot):not(:focus-visible) i { background: var(--web-dim-node-bg); color: var(--web-dim-ink); }
+/* AREAS LOOK, the "What I do" redesign in progress (areas.css): both options are made ready here, so whichever is
+   picked needs nothing more. A "Windows" already stands on --window and only gets the panel line. B "Arc" mixes its
+   paper card with white, which turns grey on a dark ground: in dark the card is a field-soft card with a real shadow,
+   and its chips are ground-coloured, as the chips on every other card are. */
+html[data-theme="dark"] .areas[data-look="a"] .area { box-shadow: inset 0 0 0 1px var(--edge); }
+html[data-theme="dark"] .areas[data-look="b"] { --a-bg: var(--field-soft); --a-chip-bg: var(--ground); --v-fill: color-mix(in srgb, var(--ink) 16%, transparent); }
+html[data-theme="dark"] .areas[data-look="b"] .area { box-shadow: 0 34px 60px -38px #000, inset 0 0 0 1px var(--edge); }
+/* the demo's 404 page (dark.js, #/404) has no Back pill: the site's has none either */
+.overlay:has(.nf) .back { display: none; }
+
+/* ===== 4 PILL ===== */
+/* a round soft pill with two icons on top of each other; the one shown is the theme a press gives */
+.theme-pill { display: inline-grid; place-items: center; flex: 0 0 auto; width: 46px; padding: 0; }
+.theme-pill .ti { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease-b), opacity 0.3s var(--ease-a); }
+.theme-pill .ti-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+html[data-theme="dark"] .theme-pill .ti-sun { opacity: 1; transform: none; }
+html[data-theme="dark"] .theme-pill .ti-moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+html.rm .theme-pill .ti { transition: none; }
+html:not([data-look="mint"]) .theme-pill { display: none; } /* the other two looks have no dark mode */
+
+/* ===== 5 FOCUS ===== */
+/* Amber on paper is 2:1, under the 3:1 a focus ring needs. So in light Mint the ring gets a 2px ink line outside it
+   (15:1). The ring itself is the outline, unchanged; the line is a shadow that reaches 2px past it, and a first shadow
+   in the ground's colour keeps the gap between the element and the ring clear. On dark grounds both are transparent. */
+:focus-visible { box-shadow: 0 0 0 3px var(--focus-gap), 0 0 0 8px var(--focus-edge); }
+/* A text link inside a sentence can wrap onto a second line. A shadow cannot follow that shape; only the outline can.
+   So there the outline itself is the ink line (2px), and the amber lies behind the words like a marker stroke. */
+.study a:focus-visible, .pp-block a:focus-visible, .why a:focus-visible, .tracker-msg a:focus-visible { outline: var(--focus-line-w) solid var(--focus-line); background: var(--focus-wash); box-shadow: none; }
+body.dark-top .top, .contact, footer, #loader, .skills[data-mode="web"] .web, .mm-dark, #demoBar { --focus-edge: transparent; --focus-gap: transparent; --focus-line: var(--accent); --focus-line-w: 3px; --focus-wash: transparent; }
+
+/* ===== 6 FADE ===== */
+/* dark.js flips the theme inside a view transition: the browser cross-fades a picture of the old page into the live
+   new one, 3D included, so nothing trails behind. Reduced motion: no transition is started. */
+html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1); }
+html.theme-vt::view-transition { pointer-events: none; } /* a second press during the fade still lands */
+/* browsers without view transitions: the page's colours ease over the same 600 ms (the canvas eases by itself, dark3d.js) */
+html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after { transition: background-color 0.6s var(--ease-a), color 0.6s var(--ease-a), border-color 0.6s var(--ease-a), fill 0.6s var(--ease-a), stroke 0.6s var(--ease-a), box-shadow 0.6s var(--ease-a) !important; }
+
+/* ===== K1b: 3D tokens =====
+   The 3D designer adds tokens here when a scene needs a colour that is not above: one line in `html` (light, today's
+   value) and one in the dark block below, and a row in design/shots/dark/TOKENS.md. */
+/* Read by scene.js, loop.js and companion.js through dark3d.js. The light values are the colours that were written out
+   in those files before (or the token they used), so light is drawn exactly as it was. Light strengths, light
+   positions and the caps are numbers, in DARK3D (dark3d.js). */
+html {
+  --obj-mint: var(--field);        /* the mint of the 3D objects: job tokens, the companion's tiles, the glass room's edge lines */
+  --obj-ink: var(--ink);           /* the dark parts of the job tokens (the tick's disc, the line on the sheet) */
+  --obj-hair: #1b1412; --obj-trouser: #222a2a; --obj-shoe: #101212; /* the avatar's three dark parts */
+  --light-sky: #ffffff;            /* the soft light from above, in every scene */
+  --light-key: #ffffff;            /* the main lamp, in every scene */
+  --light-rim: var(--accent);      /* the light from behind: the hero window, the laptop's room, the contact scene */
+  --halo: var(--accent);           /* the ring behind the desk in the laptop */
+  --loop-line: #2f7f73;            /* the hue of the looping background on the page's ground (on the dark grounds it is --glow) */
+  --tunnel-near: #b6cbca; --tunnel-far: #f2f4ef; --tunnel-spark: #ffffff; /* the run's first and last stretch of gates, and its white pieces */
+}
+html[data-look="mint"][data-theme="dark"] {
+  --obj-mint: #b6cbca;             /* the blazer's own mint: the objects keep it (the page's --field is far darker in dark) */
+  --obj-ink: #1e322c;              /* lifted, so a dark part still shows on the night window */
+  --obj-hair: #44332b; --obj-trouser: #3a4745; --obj-shoe: #2c3536; /* a small lift; the rim light does the rest of the outline */
+  --light-sky: #c6ebe0;            /* night air, a little mint */
+  --light-key: #fff0e0;            /* a desk lamp: warm, but the blazer still reads mint under it */
+  --light-rim: var(--glow);        /* the mint glow from the side: hair, shoulder and leg stand off the dark behind */
+  --halo: var(--glow);             /* the screen's own glow */
+  --loop-line: var(--glow);
+  --tunnel-near: #9ccabe; --tunnel-far: var(--paper); --tunnel-spark: var(--paper); /* one tone nearer the glow and a step down; no pure white at night */
+}
+/* ===== end DARK MODE ===== */

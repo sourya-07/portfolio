@@ -1,0 +1,140 @@
+/* ---------- AREAS LOOK (demo, 6 Dec): "What I do", looks A and B beside the approved one ---------- */
+/* areas.js puts data-look="a" or "b" on #areas; without it (the approved look, or no JavaScript) nothing below applies
+   except the first line. Four parts, the same as in areas.js:
+     1 AREA SCENES   the five line drawings: their colours, how the scroll builds them, how they loop while current
+     2 AREAS SHARED  the card both looks share: number + rule, title, sentence, technology tiles, the drawing's panel
+     3 AREAS A       "Windows": dark windows in a flat row (colours, then the layout while the section holds the screen)
+     4 AREAS B       "Arc": paper cards on a drum (colours, then the layout while the section holds the screen)
+   Where the section does not hold the screen (phones, touch, reduced motion, a short window, "List" in Demo controls)
+   both looks are the same cards in a column: part 2 alone. */
+.area-no, .area-viz, .area-veil, .chip-ic { display: none; }
+
+/* ===== 1 AREA SCENES ===== */
+.vz { --cy: 6s; display: block; }
+.vz * { transform-box: fill-box; transform-origin: 50% 50%; }
+.vz .ln { fill: none; stroke: var(--v-line); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.vz .th { stroke-width: 2; }
+.vz .dm { stroke: var(--v-dim); }
+.vz .lvs { stroke: var(--v-live); }
+.vz .dash { stroke-dasharray: 3 7; }
+.vz .fl { fill: var(--v-fill); }
+.vz .ik { fill: var(--v-line); }
+.vz .lv { fill: var(--v-live); }
+.vz .sd { fill: var(--v-ground); }
+.vz .cur { fill: var(--v-ink); stroke: var(--v-ground); stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; }
+.vz .tks { fill: none; stroke: var(--v-dim); stroke-width: 6; stroke-dasharray: 2 20.515; }
+/* built by the scroll: areas.js sets --k (0 to 1) on the panel; each piece starts at --s and takes --d of it */
+.vz .b { --e: clamp(0, calc((var(--k, 1) - var(--s, 0)) / var(--d, 0.2)), 1); }
+.vz .fade { opacity: var(--e); }
+.vz .pop { opacity: var(--e); transform: scale(calc(0.4 + 0.6 * var(--e))); }
+.vz .draw { stroke-dasharray: 1px; stroke-dashoffset: calc((1 - var(--e)) * 1px); opacity: clamp(0, calc(var(--e) * 14), 1); }
+.vz .fly { opacity: var(--e); transform: translate(calc((1 - var(--e)) * (1 - var(--e)) * var(--x, 0px)), calc((1 - var(--e)) * (1 - var(--e)) * var(--y, 0px))) rotate(calc((1 - var(--e)) * var(--r, 0deg))); }
+.vz .grow { transform: scaleX(var(--e)); transform-origin: 0 50%; }
+.vz .ty { transform-origin: 0 50%; }
+/* alive while its card is the current one (.on, from areas.js); never with reduced motion. --at = second of the loop */
+.vz .run { fill: none; stroke: var(--v-live); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 0.01px 100px; opacity: 0; }
+.vz .run.sm { stroke-width: 7; }
+.vz .run.ink { stroke: var(--v-ink); }
+.vz .rg { fill: none; stroke: var(--v-live); stroke-width: 2; opacity: 0; }
+html.js:not(.rm) .area.on .vz .run { animation: vz-ride var(--cy) linear calc(var(--at, 0) * 1s) infinite; }
+html.js:not(.rm) .area.on .vz .run.q { animation-name: vz-ride-q; }
+html.js:not(.rm) .area.on .vz .run.s { animation-name: vz-ride-s; }
+html.js:not(.rm) .area.on .vz .pu { animation: vz-pulse var(--cy) ease-out calc(var(--at, 0) * 1s) infinite; }
+html.js:not(.rm) .area.on .vz .tk { animation: vz-show var(--cy) ease-out calc(var(--at, 0) * 1s) infinite backwards; }
+html.js:not(.rm) .area.on .vz .ty { animation: vz-type var(--cy) ease-out calc(var(--at, 0) * 1s) infinite backwards; }
+html.js:not(.rm) .area.on .vz .rg { animation: vz-ring var(--cy) ease-out calc(var(--at, 0) * 1s) infinite; }
+html.js:not(.rm) .area.on .vz .spin { animation: vz-turn 1.8s linear infinite; }
+html.js:not(.rm) .area.on .vz .hand { animation: vz-turn var(--cy) steps(12) infinite; }
+html.js:not(.rm) .area.on .vz .hop { animation: vz-hop var(--cy) var(--ease-a) infinite; }
+html.js:not(.rm) .area.on .vz-fe .cur { animation: vz-cur-a var(--cy) var(--ease-a) infinite; }
+html.js:not(.rm) .area.on .vz-au .cur { animation: vz-cur-b var(--cy) var(--ease-a) infinite; }
+@keyframes vz-ride { 0% { stroke-dashoffset: 0; opacity: 1; } 29% { opacity: 1; } 30%, 100% { stroke-dashoffset: -100px; opacity: 0; } }
+@keyframes vz-ride-q { 0% { stroke-dashoffset: 0; opacity: 1; } 11% { opacity: 1; } 12%, 100% { stroke-dashoffset: -100px; opacity: 0; } }
+@keyframes vz-ride-s { 0% { stroke-dashoffset: 0; opacity: 1; } 44% { opacity: 1; } 45%, 100% { stroke-dashoffset: -100px; opacity: 0; } }
+@keyframes vz-pulse { 0%, 9%, 100% { transform: scale(1); } 3.5% { transform: scale(1.16); } }
+@keyframes vz-show { 0% { opacity: 0; transform: scale(0.3); } 4% { opacity: 1; transform: scale(1.2); } 7%, 60% { opacity: 1; transform: scale(1); } 64%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes vz-type { 0% { opacity: 1; transform: scaleX(0); } 7%, 78% { opacity: 1; transform: scaleX(1); } 82%, 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes vz-ring { 0% { opacity: 0.8; transform: scale(0.4); } 14%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes vz-turn { to { transform: rotate(360deg); } }
+@keyframes vz-hop { 0%, 26% { transform: translate(0, 0); } 33%, 59% { transform: translate(-32px, 56px); } 66%, 93% { transform: translate(32px, 56px); } 100% { transform: translate(0, 0); } }
+@keyframes vz-cur-a { 0%, 100% { transform: translate(30px, 44px); } 11%, 46% { transform: translate(0, 0); } 13% { transform: translate(0, 0) scale(0.8); } 16% { transform: translate(0, 0) scale(1); } 57%, 90% { transform: translate(-79px, 44px); } 59% { transform: translate(-79px, 44px) scale(0.8); } 62% { transform: translate(-79px, 44px) scale(1); } }
+@keyframes vz-cur-b { 0%, 100% { transform: translate(60px, 10px); } 8% { transform: translate(44px, -62px); } 15% { transform: translate(16px, -42px); } 23% { transform: translate(34px, -22px); } 32%, 80% { transform: translate(0, 0); } 35% { transform: translate(0, 0) scale(0.8); } 38% { transform: translate(0, 0) scale(1); } }
+
+/* ===== 2 AREAS SHARED ===== */
+.areas[data-look] { --ar: 28px; --ap: clamp(20px, 3vw, 36px); --a-no: clamp(48px, 6vw, 76px); --a-h: clamp(28px, 3.4vw, 44px); --a-p: clamp(17px, 1.4vw, 20px); --a-chip: 14px; }
+.areas[data-look] .area-rows { gap: 14px; }
+.areas[data-look] .area { position: relative; display: grid; grid-template-columns: minmax(0, 0.43fr) minmax(0, 0.57fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 0; align-items: stretch; min-height: clamp(400px, 40vw, 540px); padding: 0; border-radius: var(--ar); background: var(--a-bg); color: var(--a-text); }
+.areas[data-look] .area:hover { background: var(--a-bg); }
+.areas[data-look] .area-no { display: flex; align-items: center; gap: 16px; grid-column: 1; grid-row: 1; padding: var(--ap) var(--ap) 0; }
+.areas[data-look] .area-no b { font-size: var(--a-no); line-height: 0.9; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: transparent; -webkit-text-stroke: 1.5px var(--a-line); transition: color 0.45s var(--ease-a), -webkit-text-stroke-color 0.45s var(--ease-a); }
+.areas[data-look] .area.on .area-no b { color: var(--accent); -webkit-text-stroke-color: var(--accent); }
+.areas[data-look] .area-no i { flex: 1 1 auto; height: 2px; border-radius: 2px; background: var(--a-rule); overflow: hidden; }
+.areas[data-look] .area-no u { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+html.rm .areas[data-look] .area-no i { display: none; }
+.areas[data-look] .area h3 { grid-column: 1; grid-row: 2; padding: calc(var(--ap) * 0.5) var(--ap) 0; font-size: var(--a-h); line-height: 1.06; text-wrap: balance; }
+.areas[data-look] .area > div { grid-column: 1; grid-row: 3; display: flex; flex-direction: column; min-height: 0; padding: calc(var(--ap) * 0.4) var(--ap) var(--ap); }
+.areas[data-look] .area p { font-size: var(--a-p); line-height: 1.42; max-width: 46ch; color: var(--a-soft); }
+.areas[data-look] .area .chips { gap: 6px; margin-top: auto; padding-top: calc(var(--ap) * 0.7); }
+.areas[data-look] .area .chip, .areas[data-look] .area:hover .chip { display: inline-flex; align-items: center; gap: 7px; padding: 0.43em 0.8em; border-radius: 10px; font-size: var(--a-chip); line-height: 1.25; background: var(--a-chip-bg); color: var(--a-text); }
+.areas[data-look] .chip-ic { display: block; flex: none; width: 1.1em; height: 1.1em; margin-left: -0.1em; fill: var(--a-mark); }
+.areas[data-look] .area-viz { display: block; position: relative; grid-column: 2; grid-row: 1 / -1; margin: 12px 12px 12px 0; border-radius: calc(var(--ar) - 9px); overflow: hidden; contain: paint;
+  background: radial-gradient(circle at 1.5px 1.5px, var(--v-grid) 1.2px, transparent 1.7px) 0 0 / 22px 22px, var(--v-ground); }
+.areas[data-look] .area-viz svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* narrow: the drawing on top, the words under it */
+@media (max-width: 900px) {
+  .areas[data-look] { --ar: 24px; --ap: 22px; --a-no: 52px; --a-h: clamp(28px, 7.6vw, 34px); --a-p: 17px; }
+  .areas[data-look] .area { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0; }
+  .areas[data-look] .area-no, .areas[data-look] .area h3, .areas[data-look] .area > div { grid-row: auto; }
+  .areas[data-look] .area-viz { grid-column: 1; grid-row: 1; margin: 10px 10px 0; aspect-ratio: 416 / 330; }
+}
+
+/* ===== 3 AREAS A: "Windows" ===== */
+/* colours: the hero window's dark ground, mint lines, amber for the one live thing */
+.areas[data-look="a"] {
+  --a-bg: var(--window); --a-text: var(--on-dark); --a-soft: color-mix(in srgb, var(--on-dark) 80%, var(--window)); --a-line: var(--on-dark-soft);
+  --a-rule: color-mix(in srgb, var(--on-dark-soft) 30%, transparent); --a-chip-bg: color-mix(in srgb, var(--on-dark-soft) 14%, transparent); --a-mark: var(--on-dark-soft);
+  --v-ground: color-mix(in srgb, var(--on-dark-soft) 8%, var(--window)); --v-grid: color-mix(in srgb, var(--on-dark-soft) 22%, transparent);
+  --v-line: var(--on-dark-soft); --v-dim: color-mix(in srgb, var(--on-dark-soft) 45%, transparent); --v-fill: color-mix(in srgb, var(--on-dark-soft) 22%, transparent); --v-ink: var(--on-dark); --v-live: var(--accent);
+}
+/* while the section holds the screen: windows about 62% of the screen wide, as tall as the screen allows, the heading a
+   step smaller, room left at the bottom for the companion in the margin. Sizes follow the window's height too. */
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) { --cw: min(calc(500px + 27.2vw), calc(100vw - 2 * var(--pad) - 100px), 1100px); --ap: clamp(20px, min(2.3vw, 3.8vh), 36px); --a-no: clamp(40px, 7.2vh, 72px); --a-h: clamp(25px, min(2.6vw, 4.4vh), 46px); --a-p: clamp(15px, min(1.3vw, 2.1vh), 21px); --a-chip: clamp(12.5px, 1.6vh, 15px); }
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .areas-sticky { justify-content: flex-start; padding: 96px 0 clamp(76px, 14vh, 132px); }
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .sec-pad { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; min-height: 0; }
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .h-xl { font-size: min(var(--t-xl), 9vh); }
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area-rows { flex: 0 1 640px; min-height: 0; gap: 18px; margin-top: clamp(14px, 3vh, 30px); }
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area { display: grid; width: var(--cw); min-height: 0; padding: 0; gap: 0; will-change: transform; }
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area h3 { font-size: var(--a-h); line-height: 1.06; }
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area > div { margin-top: 0; }
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area .chips { padding-top: 12px; }
+body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area-veil { display: block; position: absolute; inset: 0; border-radius: inherit; background: var(--a-bg); opacity: 0; pointer-events: none; }
+html.js body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area { transition: opacity 0.7s var(--ease-a); }
+html.js body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area.wait { opacity: 0; }
+@media (max-height: 700px) { body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area-no { display: none; } body.pinned .areas[data-look="a"][data-view="scroll"]:not(.nofit) .area h3 { padding-top: var(--ap); } }
+
+/* ===== 4 AREAS B: "Arc" ===== */
+/* colours: paper cards, ink lines on a mint panel, amber for the one live thing */
+.areas[data-look="b"] {
+  --a-bg: color-mix(in srgb, var(--ground) 40%, #fff); --a-text: var(--ink); --a-soft: var(--ink-soft); --a-line: var(--ink);
+  --a-rule: color-mix(in srgb, var(--ink) 16%, transparent); --a-chip-bg: var(--field-soft); --a-mark: var(--ink);
+  --v-ground: var(--field); --v-grid: color-mix(in srgb, var(--ink) 16%, transparent);
+  --v-line: var(--ink); --v-dim: color-mix(in srgb, var(--ink) 40%, transparent); --v-fill: color-mix(in srgb, #fff 58%, transparent); --v-ink: var(--ink); --v-live: var(--accent);
+}
+.areas[data-look="b"] .area { box-shadow: 0 34px 60px -38px color-mix(in srgb, var(--ink) 55%, transparent); }
+html[data-look="night"] .areas[data-look="b"] { --a-bg: var(--dark-panel); --v-fill: color-mix(in srgb, var(--ink) 16%, transparent); } /* the Night look of the demo: a dark card, so the light text stays readable */
+/* while the section holds the screen: the row is a drum seen from outside. areas.js places each card on it once and
+   turns the row with the scroll; the perspective sits on the block that holds the row. */
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) { --cw: min(max(calc(480px + 27.2vw), 780px), calc(100vw - 2 * var(--pad) - 100px), 1060px); --ap: clamp(20px, min(2.3vw, 3.8vh), 36px); --a-no: clamp(40px, 7.2vh, 72px); --a-h: clamp(25px, min(2.6vw, 4.4vh), 46px); --a-p: clamp(15px, min(1.3vw, 2.1vh), 21px); --a-chip: clamp(12.5px, 1.6vh, 15px); }
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .areas-sticky { justify-content: flex-start; padding: 96px 0 clamp(76px, 14vh, 132px); }
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .sec-pad { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; min-height: 0; perspective: 2400px; }
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .h-xl { font-size: min(var(--t-xl), 9vh); }
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area-rows { display: block; position: relative; flex: 0 1 640px; width: 100%; min-height: 0; margin-top: clamp(14px, 3vh, 30px); transform-style: preserve-3d; transform-origin: 50% 50%; }
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area { display: grid; position: absolute; left: 50%; top: 0; width: var(--cw); height: 100%; min-height: 0; margin-left: calc(var(--cw) / -2); padding: 0; gap: 0; backface-visibility: hidden; }
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area h3 { font-size: var(--a-h); line-height: 1.06; }
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area > div { margin-top: 0; }
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area .chips { padding-top: 12px; }
+body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area-veil { display: block; position: absolute; inset: 0; border-radius: inherit; background: var(--ground); opacity: 0; pointer-events: none; }
+html.js body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area { transition: opacity 0.7s var(--ease-a); }
+html.js body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area.wait { opacity: 0; }
+@media (max-height: 700px) { body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area-no { display: none; } body.pinned .areas[data-look="b"][data-view="scroll"]:not(.nofit) .area h3 { padding-top: var(--ap); } }
+/* ---------- end AREAS LOOK ---------- */
