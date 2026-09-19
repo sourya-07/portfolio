@@ -1,0 +1,26 @@
+{
+  "name": "@portfolio/shared",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "compiled": "./dist/index.js",
+      "default": "./src/index.ts"
+    },
+    "./limits": {
+      "types": "./src/limits.ts",
+      "compiled": "./dist/limits.js",
+      "default": "./src/limits.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --pool=forks --maxWorkers=1 --no-file-parallelism --passWithNoTests"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
