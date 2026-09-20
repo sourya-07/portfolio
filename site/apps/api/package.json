@@ -1,0 +1,39 @@
+{
+  "name": "@portfolio/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --conditions=compiled dist/server.js",
+    "worker": "tsx src/worker.ts",
+    "start:worker": "node --conditions=compiled dist/worker.js",
+    "db:migrate": "tsx src/db/migrate-cli.ts",
+    "db:migrate:prod": "node --conditions=compiled dist/db/migrate-cli.js",
+    "outbox:list": "tsx src/tools/outbox-list.ts",
+    "outbox:list:prod": "node --conditions=compiled dist/tools/outbox-list.js",
+    "outbox:requeue": "tsx src/tools/outbox-requeue.ts",
+    "outbox:requeue:prod": "node --conditions=compiled dist/tools/outbox-requeue.js",
+    "smoke": "node --conditions=compiled scripts/smoke.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --pool=forks --maxWorkers=1 --no-file-parallelism"
+  },
+  "dependencies": {
+    "@portfolio/shared": "*",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.5",
+    "helmet": "8.3.0",
+    "nodemailer": "10.6.3",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/pg": "8.23.1",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2",
+    "tsx": "4.23.15"
+  }
+}
