@@ -1,0 +1,144 @@
+/* ---------- hero ---------- */
+.hero {
+  position: relative; min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column;
+  padding: clamp(18px, 3.2vw, 44px) var(--pad) clamp(18px, 2.4vw, 30px);
+  overflow: hidden;
+}
+.hero > * { position: relative; z-index: 2; }
+.hero-text { margin-left: clamp(0px, 23vw, 340px); max-width: 640px; padding-right: 0; min-height: 120px; }
+.hero h1 { font-size: var(--t-hero); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+.hero-sub { margin-top: 14px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); max-width: 64ch; }
+.hero-window {
+  z-index: 1; flex: 1 1 auto; min-height: 320px; margin-top: clamp(16px, 2vw, 26px);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--window-edge), 0 0 0 200vmax var(--ground);
+}
+.hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: clamp(12px, 1.6vw, 20px); font-size: var(--t-small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.hero-foot .pill { text-transform: none; letter-spacing: 0; }
+.hero-cue { display: flex; align-items: center; gap: 14px; }
+/* phase 6g idea 7: a tiny scroll hint, a token that slides down a short line three times (under five seconds) and
+   stops at the first scroll (lib/scrollHint.client.ts adds .go). Not under reduced motion, not without JavaScript. */
+.scroll-hint { display: none; position: relative; flex: 0 0 auto; width: 10px; height: 26px; }
+html.js:not(.rm) .scroll-hint { display: block; }
+.scroll-hint::before { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--field); }
+.scroll-hint::after { content: ""; position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+.scroll-hint.go::after { animation: hint-slide 1.5s var(--ease-b) 3; }
+@keyframes hint-slide { 0% { transform: translateY(0); opacity: 0; } 18% { opacity: 1; } 72% { transform: translateY(16px); opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+
+/* ---------- light sections ---------- */
+.about, .areas, .exp, .work, .skills { background: var(--ground); }
+.sec-pad { padding: clamp(110px, 15vw, 220px) var(--pad) 0; }
+/* the space under a section (About, What I do), as a class rather than a style attribute (phase 9c F10) */
+.sec-gap { height: clamp(110px, 15vw, 220px); }
+.rise { display: block; overflow: hidden; }
+.rise > span { display: block; }
+html.js:not(.rm) .rise.wait > span { transform: translateY(105%); }
+html.js:not(.rm) .rise > span { transition: transform 0.9s var(--ease-b); }
+html.js:not(.rm) .fade.wait { opacity: 0; transform: translateY(22px); }
+html.js:not(.rm) .fade { transition: opacity 0.8s var(--ease-a), transform 0.8s var(--ease-a); }
+.h-xl { font-size: var(--t-xl); line-height: 1.0; font-weight: 500; letter-spacing: -0.035em; }
+
+/* about */
+.about { position: relative; overflow: hidden; }
+.about-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 90px); align-items: end; margin-top: clamp(26px, 4vw, 60px); }
+.about p.lede { font-size: var(--t-m); line-height: 1.45; max-width: 46ch; }
+.about .pill { margin-top: 26px; }
+.stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 2vw, 28px); margin-top: clamp(70px, 9vw, 140px); }
+.stat { background: var(--field-soft); border-radius: var(--radius); padding: clamp(18px, 2vw, 28px); }
+.stat b { display: block; font-size: clamp(34px, 4.4vw, 68px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stat > span { display: block; margin-top: 12px; font-size: 15px; color: var(--ink-soft); }
+/* phase 6g idea 5: a mint marker stroke behind three phrases. Only a background grows (lib/marks.client.ts sets
+   --mk from the scroll); the words keep their colour and are never hidden. Without JavaScript or with reduced
+   motion the stroke is simply there. */
+mark.mk { color: inherit; padding: 0.04em 0.2em; margin: 0 -0.2em; border-radius: 6px; background: linear-gradient(var(--field), var(--field)) no-repeat 0 50% / calc(var(--mk, 1) * 100%) 100%; }
+.ribbon { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ribbon path { fill: none; stroke: var(--accent); stroke-width: 22; stroke-linecap: round; }
+@media (min-width: 901px) { .ribbon path { stroke: var(--ribbon); } } /* narrower screens keep their soft ribbon (phone.css) */
+
+/* what I do: the base of the cards; styles/areasArc.css (the arc, owner's pick 6 Dec) builds on it, for the column
+   (phones, touch, reduced motion, no JS, a short window) and for the drum */
+.area-rows { display: grid; gap: 6px; margin-top: clamp(30px, 5vw, 70px); }
+.area { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 70px); align-items: start; background: var(--field-soft); border-radius: var(--radius); padding: clamp(22px, 3vw, 44px); transition: background-color 0.4s var(--ease-a); }
+.area:hover { background: var(--field); }
+.area:hover .chip { background: var(--ground); }
+.area h3 { font-size: clamp(28px, 4vw, 62px); line-height: 1.02; font-weight: 500; letter-spacing: -0.03em; }
+.area p { font-size: var(--t-m); line-height: 1.42; max-width: 52ch; }
+
+/* what I do, on a wide screen with a mouse (the demo's CSS): the section holds the screen while the cards turn past
+   on a drum (lib/areas.client.ts sets the section's height; the drum's own rules: styles/areasArc.css, which also
+   holds the height before the script measures, from --areas-n). Everywhere else, with reduced motion, without
+   JavaScript, or when a card's text does not fit its card (`nofit`), it is the column. */
+/* --areas-n from the section's data-n (phase 9c F10: no style attribute); 1 to 9 cards are covered, else the 5 fallback */
+.areas[data-n="1"] { --areas-n: 1; } .areas[data-n="2"] { --areas-n: 2; } .areas[data-n="3"] { --areas-n: 3; }
+.areas[data-n="4"] { --areas-n: 4; } .areas[data-n="5"] { --areas-n: 5; } .areas[data-n="6"] { --areas-n: 6; }
+.areas[data-n="7"] { --areas-n: 7; } .areas[data-n="8"] { --areas-n: 8; } .areas[data-n="9"] { --areas-n: 9; }
+html.pinned .areas:not(.nofit) .areas-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 96px 0 clamp(20px, 4vh, 40px); overflow: clip; }
+html.pinned .areas:not(.nofit) .sec-pad { padding: 0 var(--pad); }
+html.pinned .areas:not(.nofit) .areas-gap { display: none; }
+html.pinned .areas:not(.nofit) .area-rows { will-change: transform; }
+/* phase 6g idea 2: the five area names on the heading's line, with a soft mint pill on the card that is current.
+   Only while the section holds the screen (it replaced 6f's thin bar). The pill is one background, cut to shape:
+   lib/areas.client.ts sets --l and --r from the scroll, so it slides and stretches exactly as far as the drum
+   has turned. Where the line has no room (under about 1150 px) the names wrap under the heading. */
+.areas-index { display: none; }
+html.js.pinned .areas:not(.nofit) .areas-head { display: flex; flex-wrap: wrap; align-items: flex-end; align-items: last baseline; justify-content: space-between; gap: clamp(12px, 2vh, 20px) 32px; }
+html.js.pinned .areas:not(.nofit) .areas-index { display: flex; position: relative; isolation: isolate; }
+.areas-index::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 99px; background: var(--field); clip-path: inset(0 var(--r, 100%) 0 var(--l, 0px) round 99px); }
+.areas-index a { display: block; padding: 10px 16px; border-radius: 99px; font-size: 16px; line-height: 1.25; font-weight: 600; text-decoration: none; white-space: nowrap; color: var(--ink-soft); transition: color 0.4s var(--ease-a); }
+.areas-index li.past a, .areas-index li.cur a, .areas-index a:hover { color: var(--ink); }
+/* the cards' fade-in while held: styles/areasArc.css */
+
+/* experience (the Deck itself: styles/experience.css) */
+.exp { position: relative; }
+.exp-head { padding: clamp(110px, 15vw, 220px) var(--pad) 0; }
+.exp-role { margin-top: 18px; font-size: var(--t-m); color: var(--ink-soft); }
+html.pinned .exp-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 96px var(--pad) 40px; overflow: hidden; }
+html.pinned .exp-head { padding: 0; }
+.stories { position: relative; min-height: min(46vh, 420px); }
+.story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 70px); align-items: start; }
+.story-panel { background: var(--field-soft); border-radius: var(--radius); padding: clamp(20px, 2.4vw, 36px); }
+.story h3 { font-size: clamp(28px, 4vw, 62px); line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; text-wrap: balance; }
+.story p { font-size: var(--t-m); line-height: 1.45; max-width: 48ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chip { background: var(--ground); border-radius: 99px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+html.stacked .stories { padding: 0 var(--pad); margin-top: 44px; }
+html.stacked .story { padding: 34px 0; grid-template-columns: 1fr; gap: 14px; }
+html.stacked .story + .story { margin-top: 12px; }
+
+/* projects */
+.work-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; }
+.work-head > p { max-width: 30ch; font-size: var(--t-m); line-height: 1.35; color: var(--ink-soft); text-align: right; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(26px, 3.4vw, 54px) clamp(18px, 2.2vw, 34px); margin-top: clamp(34px, 5vw, 70px); }
+.card { display: block; text-decoration: none; text-align: left; width: 100%; }
+.card.wide { grid-column: 1 / -1; }
+.card-pic { position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius); overflow: hidden; background: var(--field); will-change: transform; }
+.card.wide .card-pic { aspect-ratio: 16 / 6.4; }
+.card-pic svg { display: block; width: 100%; height: 100%; transition: transform 0.9s var(--ease-b); }
+html:not(.rm) .card:hover .card-pic svg, html:not(.rm) .card:focus-visible .card-pic svg { transform: scale(1.045); }
+.card-tags { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.card-title { display: flex; align-items: center; margin-top: 4px; font-size: var(--t-l); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.card-title::before { content: ""; display: inline-block; align-self: center; height: 1em; background: currentColor; -webkit-mask: var(--arrow-thin) left center / 1em 1em no-repeat; mask: var(--arrow-thin) left center / 1em 1em no-repeat; width: 0; opacity: 0; overflow: hidden; transition: width 0.4s var(--ease-a), opacity 0.4s var(--ease-a); }
+.card:hover .card-title::before, .card:focus-visible .card-title::before { width: 1.25em; opacity: 1; }
+.ph-note { position: absolute; left: 14px; bottom: 12px; background: var(--ground); color: var(--ink); border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 600; }
+
+/* skills */
+.skills { padding-bottom: clamp(110px, 15vw, 220px); }
+.skills-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 6vw, 110px); margin-top: clamp(30px, 5vw, 70px); }
+.skill-rows { display: grid; gap: 4px; }
+.skill-row { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 16px 20px; border-radius: 14px; background: var(--field-soft); }
+.skill-row dt { font-weight: 600; font-size: 15px; color: var(--ink-soft); }
+.skill-row dd { margin: 0; font-size: var(--t-m); line-height: 1.35; }
+.study { display: grid; gap: 22px; align-content: start; }
+.study h3 { font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.study p, .study li { font-size: var(--t-m); line-height: 1.35; }
+.study li + li { margin-top: 8px; }
+.study a { text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.study a:hover { text-decoration-color: var(--accent-thin); } /* the words stay ink (4.5:1); the underline is the thin amber */
+
+/* Interim ground until the 3D scene exists (phase 4c): in the demo the canvas paints the mint ground behind the hero. The scene adds `html.scene` and takes over. */
+html:not(.scene) .hero { background: var(--ground); }
+html:not(.scene) .hero-window { background: var(--window); }
+
+/* Light sections overlap their top edge by 1 px so a sub-pixel seam never shows the dark page behind (phase 5 check). */
+.areas, .exp, .work, .skills { box-shadow: 0 -1px 0 var(--ground); }

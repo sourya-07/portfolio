@@ -1,0 +1,31 @@
+/* ---------- phone and narrow ---------- */
+@media (max-width: 900px) {
+  .hero-text { margin-left: 0; margin-top: 62px; min-height: 0; }
+  .top-actions .pill-ink { display: none; }
+  .about-grid, .skills-grid, .pp-grid, .contact, .area { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .work-head { display: block; }
+  .work-head > p { text-align: left; margin-top: 14px; }
+  .cards { grid-template-columns: 1fr; }
+  .card.wide .card-pic { aspect-ratio: 16 / 10; }
+  .skill-row { grid-template-columns: 1fr; gap: 4px; }
+  .run-intro { grid-template-columns: 1fr; gap: 6px; top: 88px; }
+  .run-intro > p { justify-self: start; }
+  .laptop-wrap { width: 84vw; top: 68%; }
+  .contact { padding-top: 46vh; padding-top: 46svh; }
+  /* F1 (6 Dec): in one column the heading and the line sit over the avatar's legs and the tiles behind it. Each rides on a
+     soft dark plate of the scene's own colour, so nothing busy shows behind a word. The negative margin cancels the
+     padding, so the words stay where they were. */
+  .contact h2, .contact-sub { width: fit-content; max-width: calc(100% + 0.8em); padding: 0.1em 0.4em; margin-left: -0.4em; border-radius: 16px; background: color-mix(in srgb, var(--dark) 92%, transparent); }
+  .contact-sub { margin-top: calc(20px - 0.2em); }
+  .ribbon path { stroke-width: 34; stroke: var(--field-soft); }
+}
+@media (max-width: 520px) {
+  :root { --t-xl: clamp(40px, 12.4vw, 60px); }
+  .hero-cue .cue-text, .hero-cue .scroll-hint { display: none !important; }
+  .hero-cue { order: 2; margin-left: auto; }
+  .hero-foot { justify-content: flex-start; }
+  /* the job log is one line here, as the gate label was: the word being written, then the same word ticked */
+  .run-log { padding: 8px 20px 8px 14px; border-radius: 99px; }
+  html:not(.rm) .run-log li:not(.show) { display: none; }
+}

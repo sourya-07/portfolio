@@ -1,0 +1,47 @@
+/* Tailwind 4 without preflight: only the theme and utilities layers. The demo's own reset
+   (styles/base.css) stays in charge. The demo's rules are unlayered, so they win over utilities. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@import "./styles/fonts.css";
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/header.css";
+@import "./styles/toggle.css"; /* the sun/moon pill (dark mode) */
+@import "./styles/sections.css";
+@import "./styles/run.css";
+@import "./styles/contact.css";
+@import "./styles/footer.css";
+@import "./styles/steps.css";
+@import "./styles/daylight.css";
+@import "./styles/loop.css";
+@import "./styles/loader.css";
+@import "./styles/project.css";
+@import "./styles/chapters.css";
+@import "./styles/maps.css";
+@import "./styles/skills.css";
+@import "./styles/cursor.css";
+@import "./styles/counter.css";
+@import "./styles/phone.css";
+@import "./styles/areasArc.css"; /* "What I do" on the arc: after everything, as the demo loads areas.css */
+@import "./styles/experience.css"; /* Experience "Deck": after areasArc.css, as the demo loads experience.css after areas.css */
+@import "./styles/stills.css"; /* phase 9b: the Still tier's pictures */
+
+/* The Mint tokens as Tailwind utilities (bg-ground, text-ink, rounded-card, font-sans ...). */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-field: var(--field);
+  --color-field-soft: var(--field-soft);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-dark: var(--dark);
+  --color-dark-panel: var(--dark-panel);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-soft: var(--on-dark-soft);
+  --color-window: var(--window);
+  --font-sans: var(--font);
+  --radius-card: var(--radius);
+}

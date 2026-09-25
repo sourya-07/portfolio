@@ -1,0 +1,27 @@
+/* ---------- footer ---------- */
+footer { color: var(--on-dark-soft); background: var(--dark); padding: 34px var(--pad) calc(110px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: center; justify-content: space-between; font-size: 15px; }
+footer .foot-name { font-size: clamp(54px, 13vw, 210px); line-height: 0.9; font-weight: 500; letter-spacing: -0.045em; color: var(--on-dark); flex-basis: 100%; margin-bottom: 26px; text-transform: uppercase; }
+footer a { text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; margin-block: -11px; }
+footer a:hover { color: var(--accent); }
+/* phase 6g idea 4: the name fills in over the last stretch of the page. One copy of the name: the fill is a
+   background shown through the letters (lib/footFill.client.ts sets --fp from the scroll). Lit from the start
+   without JavaScript, with reduced motion, or where a browser cannot clip a background to text. */
+footer .foot-name { --foot-dim: var(--foot-dim-fallback); }
+@supports (color: color-mix(in srgb, red, blue)) { footer .foot-name { --foot-dim: color-mix(in srgb, var(--field) 20%, var(--dark)); } }
+/* dark: the unlit name as far from the footer's ground as it is in light */
+@media not print { @supports (color: color-mix(in srgb, red, blue)) { html[data-theme="dark"] footer .foot-name { --foot-dim: color-mix(in srgb, var(--on-dark-soft) 24%, var(--dark)); } } }
+.fn-text { display: inline-block; }
+.foot-token { display: inline-block; position: relative; width: max(18px, 0.2em); height: max(18px, 0.2em); margin-left: max(6px, 0.07em); border-radius: 30%; background: var(--accent); color: var(--on-accent); }
+.foot-token svg { position: absolute; left: 16%; top: 16%; width: 68%; height: 68%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  html.js:not(.rm) .fn-text {
+    --edge: max(3px, 0.028em);
+    color: transparent;
+    background: linear-gradient(90deg, var(--on-dark) calc(var(--fp, 110%) - var(--edge)), var(--accent) calc(var(--fp, 110%) - var(--edge)), var(--accent) var(--fp, 110%), var(--foot-dim) var(--fp, 110%));
+    -webkit-background-clip: text; background-clip: text;
+  }
+  html.js:not(.rm) .foot-token { opacity: 0; transform: translateY(-0.34em) rotate(-100deg) scale(0.7); transition: opacity 0.25s var(--ease-a), transform 0.6s var(--ease-b); }
+  html.js:not(.rm) .foot-name.done .foot-token { opacity: 1; transform: none; }
+}
+/* phase 6g idea 7: the local time, written in the browser once a minute */
+.foot-time { font-variant-numeric: tabular-nums; }

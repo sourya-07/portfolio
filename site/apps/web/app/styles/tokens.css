@@ -1,0 +1,286 @@
+/* Design tokens: the demo's :root plus its Mint look (the only look the site ships). */
+:root {
+  /* the arrow glyph (U+2192) is not in Figtree's Latin subset, so it is drawn as a mask in the demo's short, sturdy shape */
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 8h11.5M8.2 3.4 12.8 8l-4.6 4.6' fill='none' stroke='%23000' stroke-width='2.1'/%3E%3C/svg%3E");
+  /* the same arrow with the thin stroke of the demo's large card-title glyph (46 px, weight 500), drawn at 1em (phase 6b) */
+  --arrow-thin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 8h11.5M8.2 3.4 12.8 8l-4.6 4.6' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");
+  --pad: max(5vw, 24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --radius: 20px;
+  --ease-a: cubic-bezier(0.4, 0, 0.1, 1);
+  --ease-b: cubic-bezier(0.35, 0, 0, 1);
+  --t-hero: clamp(24px, 2.5vw, 38px);
+  --t-xl: clamp(42px, 7vw, 108px);
+  --t-l: clamp(27px, 3.1vw, 46px);
+  --t-m: clamp(18px, 1.45vw, 22px);
+  --t-body: 17px;
+  --t-small: 14px;
+  --font: "Figtree", "Figtree Fallback", system-ui, sans-serif;
+  --ground: #f2f4ef;
+  --ink: #0f1f1a;
+  --ink-soft: #3d4c47;
+  --field: #b6cbca;
+  --field-soft: #dfe7e3;
+  --accent: #e8a020;
+  --on-accent: #0f1f1a;
+  --dark: #07100d;
+  --dark-panel: #10201b;
+  --on-dark: #f2f4ef;
+  --on-dark-soft: #a9bab4;
+  --window: #10201b;
+  color-scheme: light;
+
+  /* the Skills web (styles/skills.css), in the light tone that belongs to the page (the demo's SKILLS TONE block,
+     6 Dec; the names and values of design/shots/dark/TOKENS.md part 5, so a dark build can map them to the dark
+     window). The web is a soft mint panel like the "What I do" cards, a skill is a ground-coloured chip, the centre
+     and the readout are ink pills, lines and edges are sage, the lit group is amber. Plain amber on the panel is
+     1.8:1, so lit lines and edges use a deeper amber (#9e741e, 3.4:1); the lit hub keeps the full amber as its fill
+     with ink text (7.7:1). Nothing fades: the groups that are not lit get softer fills and --ink-soft text (6.5:1 or
+     more). Contrast table: design/shots/skills-tone/index.html. */
+  --web-bg: var(--field-soft);                                          /* the panel */
+  --web-ink: var(--ink);                                                /* text and marks on it */
+  --web-line: color-mix(in srgb, var(--ink-soft) 62%, var(--field));    /* sage: a line at rest, and the edge of a chip */
+  --web-line-dim: var(--web-line);                                      /* lines of the groups that are not lit */
+  --web-line-lit: color-mix(in srgb, var(--accent) 66%, var(--ink));    /* deep amber: the lit group's lines and edges */
+  --web-line-lit-w: 2.5px;
+  --web-line-hot: var(--ink);                                           /* the line of the skill that is pointed at */
+  --web-line-hot-w: 3px;
+  --web-dot: var(--ink);                                                /* the dots that travel the lit lines */
+  --web-me-bg: var(--ink);                                              /* the centre, SOURYA */
+  --web-me-ink: var(--ground);
+  --web-hub-bg: var(--field);
+  --web-hub-ink: var(--ink);
+  --web-hub-edge: var(--web-line);
+  --web-hub-lit-bg: var(--accent);
+  --web-hub-lit-ink: var(--on-accent);
+  --web-hub-lit-edge: var(--web-line-lit);
+  --web-node-bg: var(--ground);
+  --web-node-ink: var(--ink);
+  --web-node-edge: var(--web-line);
+  --web-node-lit-bg: var(--ground);
+  --web-node-lit-edge: var(--web-line-lit);
+  --web-hot-bg: var(--ink);                                             /* the skill pointed at or focused, and the "Used in" readout */
+  --web-hot-ink: var(--ground);
+  --web-dim-hub-bg: color-mix(in srgb, var(--field) 30%, var(--field-soft)); /* the groups that are not lit */
+  --web-dim-node-bg: color-mix(in srgb, var(--ground) 20%, var(--field-soft));
+  --web-dim-ink: var(--ink-soft);
+  --web-dim-opacity: 1;
+  --web-focus-edge: var(--ink);                                         /* the ink line outside the amber focus ring (13.6:1) */
+  --web-focus-gap: var(--web-bg);
+}
+
+/* ======================= K4 DARK MODE: token sweep (6 Dec) =======================
+   The names and values come from the demo's dark.css and design/shots/dark/TOKENS.md. Light values are what used to be
+   written out in the rules, so light is drawn exactly as before. Every raw colour of the style sheets lives here (the
+   one guard, app/lib/tokens.test.ts, lists the few exceptions). <html data-theme="light|dark"> is set by the head script
+   (app/root.tsx); the dark block below is the only place a dark value is written. */
+:root {
+  --glow: #5cbeb0;                 /* mint light: halo, rim light, pipeline lines, glass tint (3D); window edge, wipe line (CSS) */
+  --paper: #fbfbf8;                /* paper-coloured 3D objects */
+  --bezel: #15181a;                /* the laptop's frame */
+  --shade: #000000;                /* a plain black, for a mix or a deep shadow */
+  --white: #ffffff;                /* a plain white, for a mix (the paper cards of What I do) */
+  --edge: transparent;             /* 1px line that lets a dark panel show on a dark ground */
+  --window-edge: transparent;      /* the thin mint line round the hero window */
+  --ribbon: var(--accent);         /* the ribbon behind About */
+  --rail-dim: rgba(242, 244, 239, 0.34); /* the step rail's line and dots over a dark ground */
+  --cur: #0f1f1a;                  /* cursor dot and ring ... */
+  --cur-halo: rgba(242, 244, 239, 0.95); /* ... and the line round the dot */
+  --cur-ring-halo: rgba(242, 244, 239, 0.92); /* the line round the ring */
+  --err: #ff6b57;                  /* form errors (the form is dark in both themes) */
+  --err-text: #ff9a8a;
+  --dark-soft: #3d4c47;            /* soft text on an --on-dark chip */
+  --foot-dim-fallback: #2a3835;    /* the unlit footer name where color-mix is missing */
+  /* the deeper amber for THIN amber marks on the light ground (passed gates, filled track, rail dots, the menu's
+     current square, link hover in Skills and study): bright amber is 2:1 there, this is 3.4:1. Buttons and fills keep
+     --accent. In dark the two are the same. */
+  --accent-thin: #9e741e;
+  /* the focus ring: amber outline (base.css) plus, on the light ground, a 2px ink line outside it. A text link inside a
+     sentence can wrap, so there the outline itself is the ink line and the amber is a marker stroke behind the words. */
+  --focus-edge: var(--ink);
+  --focus-gap: var(--ground);
+  --focus-line: var(--ink);
+  --focus-line-w: 2px;
+  --focus-wash: color-mix(in srgb, var(--accent) 38%, transparent);
+  /* the Daylight background (styles/daylight.css); dark makes it Moonlight */
+  --bg-mint: rgba(92, 190, 176, 0.11);
+  --bg-warm: rgba(246, 168, 34, 0.14);
+  /* the glass break's colours (styles/loop.css explains them; three/glassPalette.client.ts reads them) */
+  --glass-glow: #5cbeb0;   /* mint light: mixed into the frame and the floor of the hall (the dark theme's --glow) */
+  --glass-tint: #c9f2e6;   /* the glass's own faint colour */
+  --glass-edge: #f2fbf6;   /* a crack's line once the frame's light has left it */
+  --glass-glint: #ffffff;  /* catch light on a piece */
+  --glass-side: #4fc4ac;   /* the polished edge of clear glass */
+  --glass-hot: #ffe6b0;    /* the hottest edge light, and the burst */
+  --glass-beyond: #9fd8cc; /* the faint light beyond the gate */
+  --glass-dust: #ffe9bd;   /* dust */
+  /* 3D tokens (the K1b block of the demo's dark.css; read by app/three/* in the later K5 job) */
+  --obj-mint: var(--field);        /* the mint of the 3D objects: job tokens, the companion's tiles, the glass room's edge lines */
+  --obj-ink: var(--ink);           /* the dark parts of the job tokens */
+  --obj-hair: #1b1412; --obj-trouser: #222a2a; --obj-shoe: #101212; /* the avatar's three dark parts */
+  --light-sky: #ffffff;            /* the soft light from above, in every scene */
+  --light-key: #ffffff;            /* the main lamp, in every scene */
+  --light-rim: var(--accent);      /* the light from behind */
+  --halo: var(--accent);           /* the ring behind the desk in the laptop */
+  --loop-line: #2f7f73;            /* the hue of the looping background on the page's ground */
+  --tunnel-near: #b6cbca; --tunnel-far: #f2f4ef; --tunnel-spark: #ffffff; /* the run's first and last stretch of gates, and its white pieces */
+}
+
+/* The dark theme: the Mint look at night. Print never matches it (print is always light). The no-JavaScript block
+   below must hold the same declarations; app/lib/tokens.test.ts checks that. */
+@media not print {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #0c1512;
+    --ink: #eef2ed;
+    --ink-soft: #a9bab4;
+    --field: #24403a;
+    --field-soft: #15231f;
+    --accent: #e8a020;
+    --on-accent: #0f1f1a;
+    --dark: #040907;
+    --dark-panel: #10201b;
+    --on-dark: #f2f4ef;
+    --on-dark-soft: #a9bab4;
+    --window: #13241f;
+    --glow: #7fe3c4;
+    --paper: #e9efec;
+    --bezel: #2a3431;
+    --edge: color-mix(in srgb, var(--on-dark) 12%, transparent);
+    --window-edge: color-mix(in srgb, var(--glow) 28%, transparent);
+    --ribbon: color-mix(in srgb, var(--accent) 50%, var(--shade));
+    --cur: #f2f4ef;
+    --cur-halo: rgba(7, 16, 13, 0.9);
+    --cur-ring-halo: var(--cur-halo);
+    --accent-thin: var(--accent);
+    --focus-edge: transparent;
+    --focus-gap: transparent;
+    --focus-line: var(--accent);
+    --focus-line-w: 3px;
+    --focus-wash: transparent;
+    --bg-mint: rgba(92, 190, 176, 0.07);
+    --bg-warm: rgba(246, 168, 34, 0.05);
+    --web-bg: var(--window);
+    --web-ink: var(--on-dark);
+    --web-line: color-mix(in srgb, var(--on-dark) 16%, transparent);
+    --web-line-dim: color-mix(in srgb, var(--on-dark) 7%, transparent);
+    --web-line-lit: color-mix(in srgb, var(--accent) 90%, transparent);
+    --web-line-lit-w: 1.5px;
+    --web-line-hot: var(--web-line-lit);
+    --web-line-hot-w: 2.5px;
+    --web-dot: var(--on-dark);
+    --web-me-bg: var(--on-dark);
+    --web-me-ink: var(--dark);
+    --web-hub-bg: color-mix(in srgb, var(--on-dark) 16%, var(--window));
+    --web-hub-ink: var(--on-dark);
+    --web-hub-edge: transparent;
+    --web-hub-lit-bg: var(--accent);
+    --web-hub-lit-ink: var(--on-accent);
+    --web-hub-lit-edge: transparent;
+    --web-node-bg: color-mix(in srgb, var(--on-dark) 8%, var(--window));
+    --web-node-ink: var(--on-dark);
+    --web-node-edge: transparent;
+    --web-node-lit-bg: color-mix(in srgb, var(--on-dark) 15%, var(--window));
+    --web-node-lit-edge: color-mix(in srgb, var(--accent) 70%, transparent);
+    --web-hot-bg: var(--on-dark);
+    --web-hot-ink: var(--dark);
+    --web-dim-opacity: 1;
+    --web-dim-hub-bg: color-mix(in srgb, var(--on-dark) 7%, var(--window));
+    --web-dim-node-bg: color-mix(in srgb, var(--on-dark) 4%, var(--window));
+    --web-dim-ink: color-mix(in srgb, var(--on-dark-soft) 85%, var(--window));
+    --web-focus-edge: transparent;
+    --web-focus-gap: transparent;
+    --obj-mint: #b6cbca;
+    --obj-ink: #1e322c;
+    --obj-hair: #44332b;
+    --obj-trouser: #3a4745;
+    --obj-shoe: #2c3536;
+    --light-sky: #c6ebe0;
+    --light-key: #fff0e0;
+    --light-rim: var(--glow);
+    --halo: var(--glow);
+    --loop-line: var(--glow);
+    --tunnel-near: #9ccabe;
+    --tunnel-far: var(--paper);
+    --tunnel-spark: var(--paper);
+  }
+}
+
+/* Without JavaScript nothing sets data-theme, so the device decides (the head script adds .js). "screen and", not "not print and": the latter reads as not(print and dark), which would turn every light device dark. */
+@media screen and (prefers-color-scheme: dark) {
+  html:not(.js) {
+    color-scheme: dark;
+    --ground: #0c1512;
+    --ink: #eef2ed;
+    --ink-soft: #a9bab4;
+    --field: #24403a;
+    --field-soft: #15231f;
+    --accent: #e8a020;
+    --on-accent: #0f1f1a;
+    --dark: #040907;
+    --dark-panel: #10201b;
+    --on-dark: #f2f4ef;
+    --on-dark-soft: #a9bab4;
+    --window: #13241f;
+    --glow: #7fe3c4;
+    --paper: #e9efec;
+    --bezel: #2a3431;
+    --edge: color-mix(in srgb, var(--on-dark) 12%, transparent);
+    --window-edge: color-mix(in srgb, var(--glow) 28%, transparent);
+    --ribbon: color-mix(in srgb, var(--accent) 50%, var(--shade));
+    --cur: #f2f4ef;
+    --cur-halo: rgba(7, 16, 13, 0.9);
+    --cur-ring-halo: var(--cur-halo);
+    --accent-thin: var(--accent);
+    --focus-edge: transparent;
+    --focus-gap: transparent;
+    --focus-line: var(--accent);
+    --focus-line-w: 3px;
+    --focus-wash: transparent;
+    --bg-mint: rgba(92, 190, 176, 0.07);
+    --bg-warm: rgba(246, 168, 34, 0.05);
+    --web-bg: var(--window);
+    --web-ink: var(--on-dark);
+    --web-line: color-mix(in srgb, var(--on-dark) 16%, transparent);
+    --web-line-dim: color-mix(in srgb, var(--on-dark) 7%, transparent);
+    --web-line-lit: color-mix(in srgb, var(--accent) 90%, transparent);
+    --web-line-lit-w: 1.5px;
+    --web-line-hot: var(--web-line-lit);
+    --web-line-hot-w: 2.5px;
+    --web-dot: var(--on-dark);
+    --web-me-bg: var(--on-dark);
+    --web-me-ink: var(--dark);
+    --web-hub-bg: color-mix(in srgb, var(--on-dark) 16%, var(--window));
+    --web-hub-ink: var(--on-dark);
+    --web-hub-edge: transparent;
+    --web-hub-lit-bg: var(--accent);
+    --web-hub-lit-ink: var(--on-accent);
+    --web-hub-lit-edge: transparent;
+    --web-node-bg: color-mix(in srgb, var(--on-dark) 8%, var(--window));
+    --web-node-ink: var(--on-dark);
+    --web-node-edge: transparent;
+    --web-node-lit-bg: color-mix(in srgb, var(--on-dark) 15%, var(--window));
+    --web-node-lit-edge: color-mix(in srgb, var(--accent) 70%, transparent);
+    --web-hot-bg: var(--on-dark);
+    --web-hot-ink: var(--dark);
+    --web-dim-opacity: 1;
+    --web-dim-hub-bg: color-mix(in srgb, var(--on-dark) 7%, var(--window));
+    --web-dim-node-bg: color-mix(in srgb, var(--on-dark) 4%, var(--window));
+    --web-dim-ink: color-mix(in srgb, var(--on-dark-soft) 85%, var(--window));
+    --web-focus-edge: transparent;
+    --web-focus-gap: transparent;
+    --obj-mint: #b6cbca;
+    --obj-ink: #1e322c;
+    --obj-hair: #44332b;
+    --obj-trouser: #3a4745;
+    --obj-shoe: #2c3536;
+    --light-sky: #c6ebe0;
+    --light-key: #fff0e0;
+    --light-rim: var(--glow);
+    --halo: var(--glow);
+    --loop-line: var(--glow);
+    --tunnel-near: #9ccabe;
+    --tunnel-far: var(--paper);
+    --tunnel-spark: var(--paper);
+  }
+}
+/* ======================= end K4 DARK MODE ======================= */
