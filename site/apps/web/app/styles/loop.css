@@ -1,0 +1,16 @@
+/* ---------- phase 6h: the Pipeline loop, the glass break and the companion (the demo's LOOP / GLASS / COMPANION CSS) ---------- */
+/* While the loop is on (three/mount.client.ts puts .loop-on on <html> in the frame the canvas first paints; never with the
+   Still tier, without 3D or without JavaScript) the canvas behind the page paints the grounds and the loop on them, so
+   the page's own grounds step aside: the hero window's mask (its round corners are painted in WebGL), the light
+   sections' shared ground (the Daylight fields stay on top of the loop, as in the demo) and the footer. The laptop in the
+   run keeps its mask: the loop is gone before it comes up. The canvas paints the grounds for the companion alone too. */
+html.loop-on .hero-window { box-shadow: inset 0 0 0 1px var(--window-edge); }
+html.loop-on .light { background: transparent; }
+html.loop-on footer { background: transparent; }
+
+/* GLASS (look B "Through the last gate", the 6 Dec redesign; the demo's styles.css rules marked GLASS and GLASS LOOK): the
+   break in the last gate needs a full screen more of scrolling than the run without glass (620vh). The head script
+   (root.tsx) sets data-glass where 3D is expected, the mount takes it back if the visit starts in the Still tier, and
+   lib/run.client.ts stretches the run's progress to match (lib/glass.ts). Never with reduced motion. */
+html[data-glass="on"]:not(.rm) .run { height: 720vh; }
+/* The glass's colours (--glass-*) are in styles/tokens.css with the rest of the colours; three/glassPalette.client.ts reads them. */

@@ -1,0 +1,208 @@
+/* Experience, direction A "Deck" (owner's pick, 6 Dec): the demo's experience.css parts 0 (no JavaScript), 1 (story
+   scenes), 2 (shared) and 3 (look A), ported by hand (look B "Monitor" is not shipped). Logic: lib/deck.client.ts, maths:
+   lib/deck.ts, pictures: lib/expScenes.ts. Loaded after areasArc.css, as the demo loads experience.css after areas.css.
+   The demo's switches become the classes the head script puts on <html> (root.tsx), so the first paint is already the
+   right layout before the script runs:
+     deck  the section holds the screen   html.js.pinned .exp:not(.xp-nofit)
+     pile  phones and touch               html.js.stacked:not(.rm) .exp
+     list  reduced motion                 html.js.rm .exp
+           a window too short for a sheet html.js.pinned .exp.xp-nofit (lib/deck.client.ts measures it)
+   (the demo's .exp[data-look] = html.js .exp; its data-xp is still set on the section, but nothing here reads it).
+   Colours are custom properties (--xp-*, --xs-*), each one a page token or a mix of page tokens, so the dark theme
+   maps them (design/shots/dark/TOKENS.md section 5b): light theme = the soft mint panel, dark theme = the dark screen. */
+
+/* ===== 0 NO JAVASCRIPT: the five stories as a readable list ===== */
+html:not(.js) .stories { padding: 0 var(--pad); margin-top: 44px; }
+html:not(.js) .story { padding: 26px 0; }
+@media (max-width: 900px) { html:not(.js) .story { grid-template-columns: 1fr; gap: 14px; } }
+.xp-tag, .xp-screen, .xp-veil, .xp-slots, .xp-token { display: none; }
+
+/* ===== 1 STORY SCENES ===== */
+.xs { --cy: 6s; display: block; }
+.xs * { transform-box: fill-box; transform-origin: 50% 50%; }
+.xs .ln { fill: none; stroke: var(--xs-line); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.xs .th { stroke-width: 1.8; }
+.xs .dm { stroke: var(--xs-dim); }
+.xs .lv { stroke: var(--xs-live-line); } /* a thin amber line or ring: on a light panel it is the deeper amber (3:1) */
+.xs .okl { stroke: var(--xs-ok); }
+.xs .dash { stroke-dasharray: 3 7; }
+.xs .fl { fill: var(--xs-fill); }
+.xs .sd { fill: var(--xs-solid); }
+.xs .ik { fill: var(--xs-line); }
+.xs .am { fill: var(--xs-live); stroke: var(--xs-live-edge); stroke-width: 1.2; } /* an amber shape; on a light panel it carries a deeper amber edge (3:1) */
+.xs .aml { fill: var(--xs-live-line); } /* a thin amber bar: the line colour */
+.xs .okf { fill: var(--xs-ok); }
+.xs .bg { fill: var(--xs-paper); } /* a window, a card, the inside of a ring */
+.xs .bk { fill: var(--xs-block); stroke: var(--xs-block-edge); stroke-width: 1.4; } /* a block that holds marks of its own (a module, the corrected request): paper with an edge on a light panel */
+.xs-creds .fl { stroke: var(--xs-fill-edge); stroke-width: 1.4; } /* a switch that is off carries meaning by itself: it gets an edge on a light panel */
+/* built by the scroll: lib/deck.client.ts sets --k (0 to 1) on the screen; each piece starts at --s and takes --d of it */
+.xs .b { --e: clamp(0, calc((var(--k, 1) - var(--s, 0)) / var(--d, 0.12)), 1); }
+.xs .fade { opacity: var(--e); }
+.xs .pop { opacity: var(--e); transform: scale(calc(0.4 + 0.6 * var(--e))); }
+.xs .draw { stroke-dasharray: 1px; stroke-dashoffset: calc((1 - var(--e)) * 1px); opacity: clamp(0, calc(var(--e) * 14), 1); }
+.xs .grow { transform: scaleX(var(--e)); transform-origin: 0 50%; }
+.xs .rise { opacity: var(--e); transform: translateY(calc((1 - var(--e)) * 16px)); }
+.xs .mv { transform: translate(calc(var(--e) * var(--x, 0px)), calc(var(--e) * var(--y, 0px))); } /* the scroll carries it from its place to --x, --y */
+.xs .fly { opacity: var(--e); transform: translate(calc((1 - var(--e)) * (1 - var(--e)) * var(--x, 0px)), calc((1 - var(--e)) * (1 - var(--e)) * var(--y, 0px))) rotate(calc((1 - var(--e)) * var(--r, 0deg))); }
+/* alive while its story is the one in front (.xp-live on the screen, from lib/deck.client.ts); never with reduced motion */
+.xs .run { fill: none; stroke: var(--xs-live); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0.01px 100px; opacity: 0; }
+.xs .run.sm { stroke-width: 6.5; }
+html.js:not(.rm) .xp-live .xs .run { animation: xs-ride var(--cy) linear calc(var(--at, 0) * 1s) infinite; }
+html.js:not(.rm) .xp-live .xs .run.q { animation-name: xs-ride-q; }
+html.js:not(.rm) .xp-live .xs .run.s { animation-name: xs-ride-s; }
+html.js:not(.rm) .xp-live .xs .pu { animation: xs-pulse var(--cy) ease-out calc(var(--at, 0) * 1s) infinite; }
+html.js:not(.rm) .xp-live .xs .bl { animation: xs-blink var(--cy) ease-out calc(var(--at, 0) * 1s) infinite; }
+html.js:not(.rm) .xp-live .xs .hand { animation: xs-turn var(--cy) steps(12) infinite; }
+html.js:not(.rm) .xp-live .xs .scan { animation: xs-scan var(--cy) var(--ease-a) infinite; }
+@keyframes xs-ride { 0% { stroke-dashoffset: 0; opacity: 1; } 29% { opacity: 1; } 30%, 100% { stroke-dashoffset: -100px; opacity: 0; } }
+@keyframes xs-ride-q { 0% { stroke-dashoffset: 0; opacity: 1; } 11% { opacity: 1; } 12%, 100% { stroke-dashoffset: -100px; opacity: 0; } }
+@keyframes xs-ride-s { 0% { stroke-dashoffset: 0; opacity: 1; } 59% { opacity: 1; } 60%, 100% { stroke-dashoffset: -100px; opacity: 0; } }
+@keyframes xs-pulse { 0%, 9%, 100% { transform: scale(1); } 3.5% { transform: scale(1.14); } }
+@keyframes xs-blink { 0%, 12%, 100% { opacity: 1; } 5% { opacity: 0.25; } }
+@keyframes xs-turn { to { transform: rotate(360deg); } }
+@keyframes xs-scan { 0%, 100% { transform: translateY(0); opacity: 0; } 6% { opacity: 1; } 40% { transform: translateY(var(--y, 0px)); opacity: 1; } 46% { transform: translateY(var(--y, 0px)); opacity: 0; } }
+
+/* ===== 2 SHARED ===== */
+html.js .exp {
+  --xp-card: color-mix(in srgb, var(--ground) 40%, var(--white)); --xp-text: var(--ink); --xp-soft: var(--ink-soft);
+  --xp-chip: var(--field-soft); --xp-rule: color-mix(in srgb, var(--ink) 14%, transparent);
+  --xp-shadow: color-mix(in srgb, var(--ink) 50%, transparent); --xp-veil: var(--ground);
+  --xp-screen: var(--window); --xp-screen-edge: var(--edge);
+  --xp-slot: var(--field); --xp-done: var(--ink); --xp-done-text: var(--ground); --xp-tick: var(--accent);
+  --xs-grid: color-mix(in srgb, var(--on-dark-soft) 20%, transparent); --xs-line: var(--on-dark-soft);
+  --xs-dim: color-mix(in srgb, var(--on-dark-soft) 42%, transparent); --xs-fill: color-mix(in srgb, var(--on-dark-soft) 20%, var(--xp-screen));
+  --xs-solid: var(--on-dark); --xs-live: var(--accent); --xs-ok: var(--glow);
+  --xs-paper: var(--xp-screen); --xs-cut: var(--xp-screen); --xs-on-live: var(--xp-screen); --xs-live-line: var(--xs-live); --xs-live-edge: transparent; --xs-fill-edge: transparent; --xs-block: var(--xs-fill); --xs-block-edge: transparent; --xp-mark: var(--xp-tick);
+  --xp-r: 28px; --xp-h: clamp(28px, 3.3vw, 48px); --xp-p: clamp(17px, 1.4vw, 21px);
+}
+html.js.pinned .exp.xp-nofit .exp-sticky .step-no { opacity: 1; } /* not held, so the header is not over it */
+/* the screen: a window with a dotted ground; the picture is fitted inside it */
+html.js .exp .xp-screen { display: block; position: relative; border-radius: calc(var(--xp-r) - 10px); overflow: hidden; contain: paint; aspect-ratio: 500 / 400;
+  background: radial-gradient(circle at 1.5px 1.5px, var(--xs-grid) 1.1px, transparent 1.6px) 0 0 / 22px 22px, var(--xp-screen); box-shadow: inset 0 0 0 1px var(--xp-screen-edge); }
+html.js .exp .xp-screen svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the tag: the story's number and its short name */
+html.js .exp .xp-tag { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--xp-soft); white-space: nowrap; }
+html.js .exp .xp-tag b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--xp-text); }
+html.js .exp .xp-tag i { width: 18px; height: 2px; border-radius: 2px; background: var(--xp-mark); }
+html.js .exp .story h3 { font-size: var(--xp-h); line-height: 1.06; }
+html.js .exp .story p { font-size: var(--xp-p); line-height: 1.45; max-width: 52ch; }
+html.js .exp .story-panel { background: none; padding: 0; border-radius: 0; }
+html.js .exp .chips { gap: 7px; margin-top: 18px; }
+html.js .exp .chip { background: var(--xp-chip); color: var(--xp-text); }
+/* the still list: reduced motion (and a window too short to hold a sheet). Sheets in a column, each picture complete */
+html.js.pinned .exp.xp-nofit { height: auto; }
+html.js.rm .exp .exp-sticky, html.js.pinned .exp.xp-nofit .exp-sticky { position: static; display: block; height: auto; padding: 0; overflow: visible; }
+html.js.rm .exp .exp-head, html.js.pinned .exp.xp-nofit .exp-head { padding: clamp(110px, 15vw, 220px) var(--pad) 0; }
+html.js.rm .exp .stories, html.js.pinned .exp.xp-nofit .stories, html.js.stacked:not(.rm) .exp .stories { display: block; min-height: 0; padding: 0 var(--pad); margin-top: 40px; }
+html.js.rm .exp .story, html.js.pinned .exp.xp-nofit .story, html.js.stacked:not(.rm) .exp .story { position: relative; inset: auto; display: grid; grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr); grid-template-rows: auto auto 1fr; column-gap: clamp(20px, 3vw, 44px); row-gap: 0; align-items: start;
+  padding: 12px; margin: 0 0 16px; border-radius: var(--xp-r); background: var(--xp-card); color: var(--xp-text); opacity: 1; transform: none; pointer-events: auto; transition: none; box-shadow: 0 30px 54px -38px var(--xp-shadow); }
+html.js.rm .exp .story + .story, html.js.pinned .exp.xp-nofit .story + .story, html.js.stacked:not(.rm) .exp .story + .story { margin-top: 0; }
+html.js.rm .exp .xp-screen, html.js.pinned .exp.xp-nofit .xp-screen, html.js.stacked:not(.rm) .exp .xp-screen { grid-column: 1; grid-row: 1 / -1; }
+html.js.rm .exp .xp-tag, html.js.pinned .exp.xp-nofit .xp-tag, html.js.stacked:not(.rm) .exp .xp-tag { grid-column: 2; grid-row: 1; padding: 18px 18px 0 0; }
+html.js.rm .exp .story h3, html.js.pinned .exp.xp-nofit .story h3, html.js.stacked:not(.rm) .exp .story h3 { grid-column: 2; grid-row: 2; padding: 14px 18px 0 0; }
+html.js.rm .exp .story-panel, html.js.pinned .exp.xp-nofit .story-panel, html.js.stacked:not(.rm) .exp .story-panel { grid-column: 2; grid-row: 3; padding: 14px 18px 18px 0; }
+@media (max-width: 900px) {
+  html.js .exp { --xp-r: 24px; --xp-h: clamp(25px, 6.9vw, 32px); --xp-p: 16.5px; }
+  html.js.rm .exp .story, html.js.pinned .exp.xp-nofit .story, html.js.stacked:not(.rm) .exp .story { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding: 10px; }
+  html.js.rm .exp .xp-screen, html.js.pinned .exp.xp-nofit .xp-screen, html.js.stacked:not(.rm) .exp .xp-screen { grid-column: 1; grid-row: auto; aspect-ratio: 500 / 330; }
+  html.js.rm .exp .xp-tag, html.js.pinned .exp.xp-nofit .xp-tag, html.js.stacked:not(.rm) .exp .xp-tag,
+  html.js.rm .exp .story h3, html.js.pinned .exp.xp-nofit .story h3, html.js.stacked:not(.rm) .exp .story h3,
+  html.js.rm .exp .story-panel, html.js.pinned .exp.xp-nofit .story-panel, html.js.stacked:not(.rm) .exp .story-panel { grid-column: 1; grid-row: auto; padding-left: 10px; padding-right: 10px; }
+  html.js.rm .exp .story-panel, html.js.pinned .exp.xp-nofit .story-panel, html.js.stacked:not(.rm) .exp .story-panel { padding-bottom: 12px; }
+  html.js.rm .exp .xp-screen, html.js.pinned .exp.xp-nofit .xp-screen, html.js.stacked:not(.rm) .exp .xp-screen { order: -2; } /* the picture first, then the tag, the title and the words */
+  html.js.rm .exp .xp-tag, html.js.pinned .exp.xp-nofit .xp-tag, html.js.stacked:not(.rm) .exp .xp-tag { order: -1; padding-top: 16px; }
+}
+
+/* ===== 3 LOOK A: "Deck" ===== */
+/* deck (the section holds the screen): heading and role on the left, the five slots on the right, the sheets below.
+   Its height before the script measures: H + lead (0.1 H) + 5 x STEP (0.86 H) + tail (0.22 H), as deckLayout(); the
+   script writes the same value in px */
+html.js.pinned .exp:not(.xp-nofit) { height: 562vh; }
+html.js.pinned .exp:not(.xp-nofit) .exp-sticky { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 28px; justify-content: stretch; padding: clamp(84px, 11vh, 100px) var(--pad) clamp(26px, 5vh, 52px); }
+html.js.pinned .exp:not(.xp-nofit) .exp-head { grid-column: 1; grid-row: 1; align-self: end; }
+html.js.pinned .exp:not(.xp-nofit) .h-xl { font-size: min(var(--t-xl), 8.4vh); }
+html.js.pinned .exp:not(.xp-nofit) .exp-role { margin-top: clamp(4px, 1vh, 12px); font-size: clamp(15px, min(1.3vw, 2.3vh), 20px); }
+/* the slots: the buttons the old track's gates were (each scrolls to its story) */
+html.js.pinned .exp:not(.xp-nofit) .xp-slots { display: flex; grid-column: 2; grid-row: 1; align-self: end; justify-self: end; gap: 8px; margin: 0 0 4px; }
+html.js.pinned .exp:not(.xp-nofit) .xp-slot { position: relative; display: flex; flex-direction: column; justify-content: space-between; width: clamp(108px, 9.6vw, 148px); height: clamp(50px, 7.4vh, 64px); padding: 9px 10px; border-radius: 14px; text-align: left; white-space: nowrap; font-size: clamp(11px, 0.95vw, 13.5px); line-height: 1.1; font-weight: 600; color: var(--xp-soft); background: color-mix(in srgb, var(--ground) 84%, transparent); box-shadow: inset 0 0 0 1.5px var(--xp-slot); transition: color 0.3s var(--ease-a), box-shadow 0.3s var(--ease-a); }
+html.js.pinned .exp:not(.xp-nofit) .xp-slot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--xp-done); opacity: var(--done, 0); }
+html.js.pinned .exp:not(.xp-nofit) .xp-slot > * { position: relative; }
+html.js.pinned .exp:not(.xp-nofit) .xp-slot b { font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+html.js.pinned .exp:not(.xp-nofit) .xp-slot svg { position: absolute; right: 9px; top: 8px; width: 16px; height: 16px; fill: none; stroke: var(--xp-tick); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: var(--done, 0); transform: scale(calc(0.4 + 0.6 * var(--done, 0))); }
+/* the current slot: an outline in the deeper amber, and a thin line along its foot that grows while its sheet is being read (how far to the hand-over) */
+html.js.pinned .exp:not(.xp-nofit) .xp-slot::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--xp-mark); transform: scaleX(var(--u, 0)); transform-origin: 0 50%; opacity: calc(1 - var(--done, 0)); }
+html.js.pinned .exp:not(.xp-nofit) .xp-slot:hover { color: var(--xp-text); } /* site: a slot is a button */
+html.js.pinned .exp:not(.xp-nofit) .xp-slot.cur { color: var(--xp-text); box-shadow: inset 0 0 0 2px var(--xp-mark); }
+html.js.pinned .exp:not(.xp-nofit) .xp-slot.done { color: var(--xp-done-text); box-shadow: inset 0 0 0 1.5px transparent; }
+/* site: keyboard focus. The page's focus ring (base.css :focus-visible: amber outline, then in light a gap and a 2 px ink
+   line as shadows) comes earlier in the cascade, and every slot state above sets its own box-shadow, so each state
+   here carries the ring's two shadows plus its own inset line (in dark --focus-gap and --focus-edge are transparent) */
+html.js.pinned .exp:not(.xp-nofit) .xp-slot:focus-visible { border-radius: 14px; box-shadow: 0 0 0 3px var(--focus-gap), 0 0 0 8px var(--focus-edge), inset 0 0 0 1.5px var(--xp-slot); }
+html.js.pinned .exp:not(.xp-nofit) .xp-slot.cur:focus-visible { box-shadow: 0 0 0 3px var(--focus-gap), 0 0 0 8px var(--focus-edge), inset 0 0 0 2px var(--xp-mark); }
+html.js.pinned .exp:not(.xp-nofit) .xp-slot.done:focus-visible { box-shadow: 0 0 0 3px var(--focus-gap), 0 0 0 8px var(--focus-edge), inset 0 0 0 1.5px transparent; }
+/* M8 (site): the hero token, the old track's token, lands in the first slot as the section comes up (lib/deck.ts
+   tokenLook). The script places it (--tok-x, --tok-y) and moves it; it is gone once the section is held */
+html.js.pinned .exp:not(.xp-nofit) .xp-token { display: block; position: absolute; z-index: 30; left: var(--tok-x, 0px); top: var(--tok-y, 0px); width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 12px; background: var(--ink); opacity: 0; pointer-events: none; will-change: transform, opacity; }
+html.js.pinned .exp:not(.xp-nofit) .xp-token::after { content: ""; position: absolute; left: 9px; right: 9px; top: 12px; height: 5px; border-radius: 3px; background: var(--accent); box-shadow: 0 9px 0 var(--ground); }
+html.js.pinned .exp:not(.xp-nofit) .stories { grid-column: 1 / -1; grid-row: 2; position: relative; min-height: 0; margin-top: calc(var(--peek) * 2 + clamp(14px, 2.6vh, 26px)); --peek: clamp(20px, 3.4vh, 30px); }
+html.js.pinned .exp:not(.xp-nofit) .story { --gut: clamp(24px, 2.8vw, 44px); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 0;
+  padding: calc(var(--peek) + 6px) clamp(24px, 2.6vw, 40px) 18px calc(44% + var(--gut)); border-radius: var(--xp-r); background: var(--xp-card); color: var(--xp-text);
+  box-shadow: 0 34px 60px -38px var(--xp-shadow), 0 -1px 0 0 var(--xp-rule); opacity: 1; transform: none; transform-origin: 50% 0; pointer-events: auto; transition: none; will-change: transform; }
+/* before the script sets them: the first sheet in front, the others behind it in order */
+html.js.pinned .exp:not(.xp-nofit) .story:nth-child(1) { z-index: 10; }
+html.js.pinned .exp:not(.xp-nofit) .story:nth-child(2) { z-index: 9; }
+html.js.pinned .exp:not(.xp-nofit) .story:nth-child(3) { z-index: 8; }
+html.js.pinned .exp:not(.xp-nofit) .story:nth-child(4) { z-index: 7; }
+html.js.pinned .exp:not(.xp-nofit) .story:nth-child(5) { z-index: 6; }
+html.js.pinned .exp:not(.xp-nofit) { --xp-h: clamp(26px, min(3vw, 5.2vh), 48px); --xp-p: clamp(15px, min(1.38vw, 2.3vh), 21px); }
+/* the screen fills the sheet's left side; the tag sits in the sheet's top strip, the part of a waiting sheet that shows above the one in front */
+html.js.pinned .exp:not(.xp-nofit) .xp-screen { position: absolute; left: 12px; top: 12px; bottom: 12px; width: calc(44% - 12px); height: auto; aspect-ratio: auto; }
+html.js.pinned .exp:not(.xp-nofit) .xp-tag { position: absolute; left: calc(44% + var(--gut)); top: 0; height: calc(var(--peek) + 4px); }
+html.js.pinned .exp:not(.xp-nofit) .story-panel { padding-top: clamp(10px, 2.2vh, 22px); }
+html.js.pinned .exp:not(.xp-nofit) .story p { max-width: none; color: var(--xp-soft); }
+html.js.pinned .exp:not(.xp-nofit) .chips { margin-top: clamp(12px, 2.2vh, 22px); }
+html.js.pinned .exp:not(.xp-nofit) .chip { font-size: clamp(12.5px, 1.7vh, 14px); }
+html.js.pinned .exp:not(.xp-nofit) .xp-veil, html.js.stacked:not(.rm) .exp .xp-veil { display: block; position: absolute; inset: 0; border-radius: inherit; background: var(--xp-veil); opacity: 0; pointer-events: none; }
+html.js.pinned .exp:not(.xp-nofit) .story.xp-out .xp-veil { background: var(--xp-done); }
+/* site: a sheet that is leaving or has filed itself (invisible, z 1, still over the slots) lets the mouse through to the
+   slot buttons; the slots keep their own z-index, so the flying sheet (z 20) is still drawn over its slot */
+html.js.pinned .exp:not(.xp-nofit) .story.xp-out { pointer-events: none; }
+/* A's colours (owner, 6 Dec: the dark screen in the white sheet clashed on the light page). Light theme: the picture
+   sits on a soft mint panel, like the "What I do" cards and the light Skills web: ink lines, sage second lines, amber
+   for what is live, and the deeper amber wherever amber is only a thin line or ring (3:1 on the panel and on paper).
+   Measured in the demo: design/shots/experience/contrast.json. */
+html.js .exp {
+  --xp-sage: color-mix(in srgb, var(--ink-soft) 62%, var(--field));    /* the Skills web's sage */
+  --xp-mark: color-mix(in srgb, var(--accent) 66%, var(--ink));        /* the deeper amber: tag dash, current slot's ring and foot line, thin amber lines in a picture */
+  --xp-screen: var(--field-soft); --xp-slot: var(--xp-sage);
+  --xs-grid: color-mix(in srgb, var(--xp-sage) 30%, transparent); --xs-line: var(--ink); --xs-dim: var(--xp-sage);
+  --xs-fill: var(--field); --xs-fill-edge: var(--xp-sage); --xs-block: var(--xp-card); --xs-block-edge: var(--xp-sage); --xs-solid: var(--ink); --xs-paper: var(--xp-card); --xs-cut: var(--xp-card); --xs-on-live: var(--ink);
+  --xs-live: var(--accent); --xs-live-line: var(--xp-mark); --xs-live-edge: var(--xp-mark); --xs-ok: color-mix(in srgb, var(--glow) 45%, var(--ink));
+}
+/* dark theme: the dark tones stay. The sheet one step above the page and the screen one step below it, so the screen
+   still reads as a screen on the sheet; the picture in light lines on it, amber as it is (8:1 there). Print is always light. */
+@media not print {
+  html.js[data-theme="dark"] .exp {
+    --xp-shadow: color-mix(in srgb, var(--shade) 70%, transparent);
+    --xp-card: color-mix(in srgb, var(--field) 42%, var(--field-soft)); --xp-screen: color-mix(in srgb, var(--dark) 72%, var(--ground)); --xp-chip: color-mix(in srgb, var(--field) 80%, var(--ink-soft));
+    --xp-mark: var(--accent); --xp-slot: color-mix(in srgb, var(--ink-soft) 55%, var(--field)); /* an empty slot's outline: 3:1 and more on the dark ground */
+    --xp-tick: color-mix(in srgb, var(--accent) 66%, var(--on-accent)); /* a done slot is light in the dark theme, so its tick is the deeper amber */
+    --xs-grid: color-mix(in srgb, var(--on-dark-soft) 20%, transparent); --xs-line: var(--on-dark-soft); --xs-dim: color-mix(in srgb, var(--on-dark-soft) 54%, transparent);
+    --xs-fill: color-mix(in srgb, var(--on-dark-soft) 20%, var(--xp-screen)); --xs-fill-edge: transparent; --xs-block: var(--xs-fill); --xs-block-edge: transparent; --xs-solid: var(--on-dark); --xs-paper: var(--xp-screen); --xs-cut: var(--xp-screen); --xs-on-live: var(--xp-screen);
+    --xs-live-line: var(--accent); --xs-live-edge: transparent; --xs-ok: var(--glow);
+  }
+}
+/* pile (phones, touch): each sheet stays where it stops and the next one slides up over it */
+html.js.stacked:not(.rm) .exp .story { position: sticky; top: var(--xp-top, 72px); transform-origin: 50% 0; box-shadow: 0 -14px 30px -22px var(--xp-shadow), 0 30px 54px -38px var(--xp-shadow); }
+html.js.stacked:not(.rm) .exp .stories { padding-bottom: 8px; }
+
+/* ---------- site additions ---------- */
+/* print: the sheets as a plain list of words (no pictures, slots or token); the script's inline styles are undone */
+@media print {
+  html.js .exp .xp-slots, html.js .exp .xp-token, html.js .exp .xp-screen, html.js .exp .xp-veil { display: none !important; }
+  html.js.pinned .exp:not(.xp-nofit) .exp-sticky { display: block; padding: 0; }
+  html.js.pinned .exp:not(.xp-nofit) .exp-head { padding: 40px var(--pad) 0; }
+  html.js .exp .stories { margin-top: 24px; }
+  html.js .exp .story { position: relative !important; inset: auto; top: auto; display: block; padding: 18px var(--pad) !important; margin: 0; transform: none !important; opacity: 1 !important; box-shadow: none; }
+  html.js .exp .xp-tag { position: static; height: auto; margin-bottom: 10px; }
+}

@@ -1,0 +1,33 @@
+/* ---------- the hero counter, phase 6j (the demo's extras.css, final-picks snapshot): visitors and a like button on the hero's bottom line ----------
+   Hidden, with its place kept, until the first numbers come from the API (components/HeroCount.tsx adds .ready);
+   never shown without JavaScript. The privacy note it points to sits in the footer. */
+.hero-count { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); margin: 0 auto 0 clamp(8px, 2vw, 34px); visibility: hidden; opacity: 0; }
+.hero-count.ready { visibility: visible; opacity: 1; transition: opacity 0.4s var(--ease-a); }
+html:not(.js) .hero-count { display: none; }
+.hc-visits { color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hc-visits b { font-weight: 600; color: var(--ink); }
+.hc-like { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px; border-radius: 99px; background: var(--field-soft); font-size: var(--t-small); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; transition: background-color 0.4s var(--ease-a), transform 0.2s var(--ease-a); }
+.hc-like:hover { background: var(--field); }
+.hc-like:active { transform: scale(0.95); }
+.hc-like svg { width: 16px; height: 16px; fill: transparent; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: fill 0.25s var(--ease-a), transform 0.35s var(--ease-b); }
+.hc-like[aria-pressed="true"] svg { fill: var(--accent); }
+html:not(.rm) .hc-like[aria-pressed="true"] svg { transform: scale(1.12); }
+.hc-like .hc-n { min-width: 3ch; text-align: left; }
+.hc-bit { position: absolute; left: 20px; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 2.5px; pointer-events: none; }
+.foot-note { font-size: 13px; }
+
+@media (max-width: 520px) {
+  /* the hero's bottom line: "See my work" and the like button first, the step number at the end, the visitors below */
+  html.js .hero-foot:has(.hero-count) { flex-wrap: wrap; row-gap: 10px; }
+  html.js .hero-count { display: contents; }
+  html.js .hero-foot:has(.hero-count) > .pill { order: -1; }
+  .hc-like { order: 0; height: 46px; padding: 0 16px 0 14px; }
+  .hc-visits { order: 3; flex: 1 0 100%; }
+  /* display: contents drops the box, so its children carry the hidden state themselves */
+  .hero-count:not(.ready) > * { visibility: hidden; }
+  html:not(.rm) .hero-count.ready > * { animation: hc-in 0.4s var(--ease-a); }
+}
+@media (pointer: coarse) {
+  .hc-like { height: auto; min-height: 44px; }
+}
+@keyframes hc-in { from { opacity: 0; } }

@@ -1,0 +1,22 @@
+/* ---------- the custom cursor, phase 6j (the demo's extras.css, final-picks snapshot): a dot on the pointer, a ring that trails it ----------
+   Only with a mouse (lib/cursor.client.ts checks hover and a fine pointer, then adds html.cur-on at the first move).
+   Dot and ring are a dark line with a light line round it: on the light ground the dark one shows, on the dark scenes
+   (hero window, the run, contact, the diagram panels) the light one does, with nothing to work out per frame (no blend
+   mode). Over a project the amber "View" disc takes their place. Text fields keep the system's I-beam; focus outlines
+   are not touched. */
+.cur-dot, .cur-ring, .cur-view { position: fixed; z-index: 95; left: 0; top: 0; pointer-events: none; opacity: 0; will-change: transform; }
+.cur-dot i, .cur-ring i, .cur-view i { display: block; border-radius: 50%; transition: transform 0.3s var(--ease-a), opacity 0.25s var(--ease-a); }
+.cur-dot i { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--cur); box-shadow: 0 0 0 1.5px var(--cur-halo); }
+.cur-ring i { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1.5px solid var(--cur); box-shadow: 0 0 0 1.5px var(--cur-ring-halo); }
+.cur-view i { display: grid; place-items: center; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 600; font-style: normal; transform: scale(0); }
+html.cur-on .cur-dot, html.cur-on .cur-ring, html.cur-on .cur-view { opacity: 1; }
+html.cur-on #cur[data-k="link"] .cur-ring i { transform: scale(1.6); }
+html.cur-on #cur[data-k="link"] .cur-dot i { transform: scale(0.6); }
+html.cur-on #cur[data-k="view"] .cur-view i { transform: scale(1); }
+html.cur-on #cur[data-k="view"] .cur-ring i, html.cur-on #cur[data-k="view"] .cur-dot i { opacity: 0; transform: scale(0.4); }
+html.cur-on #cur.down .cur-ring i { transform: scale(0.72); }
+html.cur-on #cur.down[data-k="link"] .cur-ring i { transform: scale(1.2); }
+html.cur-on #cur.down[data-k="view"] .cur-view i { transform: scale(0.84); }
+html.cur-on #cur[data-k="off"] i, html.cur-on #cur.out i { opacity: 0; }
+html.cur-on, html.cur-on * { cursor: none !important; }
+html.cur-on input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="hidden"]), html.cur-on textarea { cursor: text !important; }

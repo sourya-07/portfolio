@@ -1,0 +1,17 @@
+/* ---------- background A "Daylight" under the light sections (phase 6g) ---------- */
+/* Large, very soft fields of mint and warm light, from About to Skills. They live on the ground and under all
+   content, and never cross the ends of the light sections, so the hero window and the laptop keep their one-colour
+   masks. Only transforms change while scrolling (lib/daylight.client.ts); on phones, touch and with reduced motion
+   they stand still. Without JavaScript: the flat ground. */
+.bg { display: none; }
+html.js .light { position: relative; isolation: isolate; background: var(--ground); }
+html.js .light > section { background: transparent; box-shadow: none; }
+html.js .bg { display: block; position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.bg-a { position: absolute; inset: 0; }
+/* --bg-mint / --bg-warm (light: Daylight, dark: Moonlight) are in styles/tokens.css */
+/* each field is a small soft disc, scaled up (the script places it) */
+.bg-a i { position: absolute; left: 0; top: 0; width: 300px; height: 300px; border-radius: 50%; transform: translate3d(-400px, -400px, 0); transform-origin: 50% 50%; will-change: transform; background: radial-gradient(closest-side, var(--c) 0, var(--c) 18%, transparent 100%); }
+.bg-a .f-mint { --c: var(--bg-mint); }
+.bg-a .f-warm { --c: var(--bg-warm); }
+/* phones get a lighter version: every second field, and nothing moves */
+@media (max-width: 900px) { .bg-a i:nth-child(even) { display: none; } }

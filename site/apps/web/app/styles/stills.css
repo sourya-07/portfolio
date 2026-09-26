@@ -1,0 +1,18 @@
+/* ---------- the Still tier's pictures (phase 9b; lib/stillPictures.ts puts them in) ----------
+   No canvas in the Still tier: each place the 3D draws into shows a picture of what it draws there at High. Both themes'
+   pictures are in the page; only the one for the theme shown is displayed (a lazy picture that is not displayed is not
+   fetched), so a flip swaps it at once. They fill their place like the canvas did (cover, centred). */
+.still-pic { display: block; pointer-events: none; }
+html[data-theme="dark"] .still-light, html:not([data-theme="dark"]) .still-dark { display: none; }
+.still-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the hero window and the laptop's screen: the picture is the whole box, its corners rounded like the box */
+html.stills .hero-window { position: relative; }
+.still-hero, .still-run { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+/* fix 9e: the run's stage, behind the laptop (its 300vmax ground hides the picture until the laptop is gone at p 0.1)
+   and the three lines: the ring and the avatar, where the demo's still shows them */
+.still-ring { position: absolute; inset: 0; overflow: hidden; }
+/* contact: the first screen of the section, behind its words (the canvas drew the scene over the whole window) */
+html.stills .contact { isolation: isolate; }
+.still-contact { position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.still-contact img { object-position: 0 0; }
+@media print { .still-pic, .nojs-pic { display: none !important; } }

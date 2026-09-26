@@ -1,0 +1,121 @@
+/* ---------- module maps and the project pages' new parts (phase 6i; the snapshot's design/demo/src/extras.css) ----------
+   A map (components/ModuleMap.tsx): a core box, the boxes around it, dashed lines with a dot that travels
+   (lib/moduleMap.client.ts draws the lines). On the project pages it draws in when scrolled to, then the dots travel;
+   in the Projects chapters it sits on a dark panel and the scroll plays it. Reduced motion: drawn and still.
+   Only transforms, opacity and stroke-dashoffset move. */
+
+/* ---------- project pages: the line that stands in for links, the wide sections, a project's module list ---------- */
+.pp-note { margin-top: 30px; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.pp-note::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 3px; background: var(--accent); }
+.pp-wide { margin-top: clamp(44px, 6vw, 90px); }
+.pp-wide > .pp-h { font-size: 15px; line-height: 1.5; font-weight: 600; letter-spacing: 0; color: var(--ink-soft); margin-bottom: 14px; }
+.pp-mods { columns: 2; column-gap: clamp(26px, 5vw, 90px); counter-reset: mod; list-style: none; }
+.pp-mods li { break-inside: avoid; display: grid; grid-template-columns: 2.6em minmax(0, 0.42fr) minmax(0, 1fr); column-gap: 14px; align-items: baseline; padding: 14px 0; border-top: 2px solid var(--field-soft); counter-increment: mod; }
+.pp-mods li::before { content: counter(mod, decimal-leading-zero); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; color: var(--ink-soft); }
+.pp-mods b { font-size: var(--t-m); line-height: 1.3; font-weight: 600; }
+.pp-mods span { font-size: 16px; line-height: 1.42; color: var(--ink-soft); }
+
+/* ---------- the map ---------- */
+.mm { display: block; }
+.mm-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr) minmax(0, 1fr); column-gap: clamp(40px, 7vw, 120px); align-items: stretch; padding: clamp(18px, 2.4vw, 34px); border-radius: var(--radius); background: var(--field-soft); }
+.mm-col { display: flex; flex-direction: column; justify-content: space-around; gap: 12px; min-width: 0; grid-row: 1; grid-column: 1; }
+.mm-col + .mm-col { grid-column: 3; }
+.mm-node { position: relative; z-index: 1; padding: 12px 16px; border-radius: 14px; background: var(--ground); }
+.mm-node b { display: block; font-size: 16px; line-height: 1.25; font-weight: 600; }
+.mm-node span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.35; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+/* Light theme: no near-black panel on the light page (owner rule, 6 Dec). The centre box is the Skills web's hub: sage-green field, ink text, a sage edge.
+   The dark theme keeps the old look through the --m-* values re-set below. */
+.mm { --m-core-bg: var(--web-hub-bg); --m-core-ink: var(--web-hub-ink); --m-core-soft: var(--ink-soft); --m-core-edge: var(--web-line); }
+.mm-core { grid-row: 1; grid-column: 2; align-self: center; padding: clamp(16px, 1.8vw, 24px); border-radius: 18px; background: var(--m-core-bg); color: var(--m-core-ink); box-shadow: inset 0 0 0 1.5px var(--m-core-edge); }
+.mm-core b { font-size: clamp(18px, 1.5vw, 22px); }
+.mm-core span { color: var(--m-core-soft); }
+.mm-core::before { content: ""; display: block; width: 22px; height: 22px; margin-bottom: 12px; border-radius: 7px; background: linear-gradient(var(--ink), var(--ink)) 50% 62% / 10px 3px no-repeat, linear-gradient(var(--on-accent), var(--on-accent)) 50% 36% / 10px 3px no-repeat, var(--accent); }
+/* a box's place in the draw-in order (the demo's style="--i: n") */
+.mm-node[data-n="1"] { --i: 1; }
+.mm-node[data-n="2"] { --i: 2; }
+.mm-node[data-n="3"] { --i: 3; }
+.mm-node[data-n="4"] { --i: 4; }
+.mm-node[data-n="5"] { --i: 5; }
+.mm-node[data-n="6"] { --i: 6; }
+.mm-node[data-n="7"] { --i: 7; }
+.mm-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mm-lines .ln { fill: none; stroke: var(--ink-soft); stroke-opacity: 0.6; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 7; }
+.mm-lines .dot { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.01 var(--len, 400); stroke-dashoffset: 0; opacity: 0; }
+.mm-note { margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+/* drawn in when it is scrolled to: the core, then the lines from the core outwards, then the boxes, then the dots start */
+html.js:not(.rm) .mm.wait .mm-core { opacity: 0; transform: scale(0.92); }
+html.js:not(.rm) .mm.wait .mm-node:not(.mm-core) { opacity: 0; transform: translateY(10px); }
+html.js:not(.rm) .mm.wait .mm-lines g { transform: scale(0); }
+html.js:not(.rm) .mm .mm-node { transition: opacity 0.5s var(--ease-a), transform 0.6s var(--ease-b); }
+html.js:not(.rm) .mm .mm-node:not(.mm-core) { transition-delay: calc(0.5s + var(--i, 0) * 70ms); }
+html.js:not(.rm) .mm .mm-lines g { transition: transform 0.7s var(--ease-a) calc(0.2s + var(--i, 0) * 60ms); }
+html.js:not(.rm) .mm.flow .mm-lines .dot { opacity: 1; animation: mm-flow 3.4s linear calc(1.3s + var(--i, 0) * 0.45s) infinite backwards; }
+@keyframes mm-flow { 0% { stroke-dashoffset: 0; opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { stroke-dashoffset: calc(var(--len, 400) * -1px); opacity: 0; } }
+/* NoteBase: its four steps stand in a row along the top, in the order a question goes through them */
+.mm[data-shape="chain"]:not(.stack) .mm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(18px, 2.6vw, 44px); row-gap: clamp(44px, 6vw, 84px); }
+.mm[data-shape="chain"]:not(.stack) .mm-col { display: contents; }
+.mm[data-shape="chain"]:not(.stack) .mm-node { grid-row: 1; align-self: stretch; }
+.mm[data-shape="chain"]:not(.stack) [data-n="1"] { grid-column: 1; }
+.mm[data-shape="chain"]:not(.stack) [data-n="2"] { grid-column: 2; }
+.mm[data-shape="chain"]:not(.stack) [data-n="3"] { grid-column: 3; }
+.mm[data-shape="chain"]:not(.stack) [data-n="4"] { grid-column: 4; }
+.mm[data-shape="chain"]:not(.stack) [data-n="5"] { grid-column: 1; grid-row: 2; align-self: center; }
+.mm[data-shape="chain"]:not(.stack) [data-n="6"] { grid-column: 4; grid-row: 2; align-self: center; }
+.mm[data-shape="chain"]:not(.stack) .mm-core { grid-column: 2 / span 2; grid-row: 2; }
+/* the panel of the Projects chapters: soft mint in light (the Skills web's tokens), the dark window in dark */
+.mm-dark { --m-bg: var(--web-bg); --m-ink: var(--web-ink); --m-node: var(--web-node-bg); --m-node-edge: var(--web-node-edge); --m-soft: var(--ink-soft); --m-line: var(--web-line); --m-line-op: 1; --m-lit-bg: var(--web-node-bg); --m-lit-edge: var(--web-line-lit); --m-edge: var(--edge); }
+.mm-dark .mm-grid { background: var(--m-bg); box-shadow: inset 0 0 0 1px var(--m-edge); color: var(--m-ink); column-gap: clamp(26px, 3.2vw, 56px); }
+.mm-dark .mm-node { background: var(--m-node); box-shadow: inset 0 0 0 1.5px var(--m-node-edge); transition: box-shadow 0.35s var(--ease-a), background-color 0.35s var(--ease-a), opacity 0.5s var(--ease-a), transform 0.6s var(--ease-b); }
+.mm-dark .mm-node span { color: var(--m-soft); }
+.mm-dark .mm-core { background: var(--m-core-bg); color: var(--m-core-ink); }
+.mm-dark .mm-core span { color: var(--m-core-soft); }
+.mm-dark .mm-lines .ln { stroke: var(--m-line); stroke-opacity: var(--m-line-op); transition: stroke 0.35s var(--ease-a), stroke-opacity 0.35s var(--ease-a); }
+/* the dark theme: the look the panel always had (the no-JavaScript block follows the device, as tokens.css does) */
+@media not print {
+  html[data-theme="dark"] .mm { --m-core-bg: var(--ink); --m-core-ink: var(--ground); --m-core-soft: var(--field); --m-core-edge: transparent; }
+  html[data-theme="dark"] .mm-dark { --m-bg: var(--window); --m-ink: var(--on-dark); --m-node: color-mix(in srgb, var(--on-dark) 9%, var(--window)); --m-node-edge: transparent; --m-soft: var(--on-dark-soft); --m-line: var(--on-dark); --m-line-op: 0.42; --m-lit-bg: color-mix(in srgb, var(--on-dark) 15%, var(--window)); --m-lit-edge: var(--accent); --m-core-bg: var(--on-dark); --m-core-ink: var(--dark); --m-core-soft: var(--dark-soft); }
+}
+@media screen and (prefers-color-scheme: dark) {
+  html:not(.js) .mm { --m-core-bg: var(--ink); --m-core-ink: var(--ground); --m-core-soft: var(--field); --m-core-edge: transparent; }
+  html:not(.js) .mm-dark { --m-bg: var(--window); --m-ink: var(--on-dark); --m-node: color-mix(in srgb, var(--on-dark) 9%, var(--window)); --m-node-edge: transparent; --m-soft: var(--on-dark-soft); --m-line: var(--on-dark); --m-line-op: 0.42; --m-lit-bg: color-mix(in srgb, var(--on-dark) 15%, var(--window)); --m-lit-edge: var(--accent); --m-core-bg: var(--on-dark); --m-core-ink: var(--dark); --m-core-soft: var(--dark-soft); }
+}
+/* played by the scroll: a lit box gets an amber edge and its tick; a lit line turns solid amber; the token travels */
+.mm-play .mm-node::after { content: ""; position: absolute; right: 10px; top: 10px; width: 8px; height: 8px; border-radius: 3px; background: var(--accent); opacity: 0; transform: scale(0.3); transition: opacity 0.3s var(--ease-a), transform 0.4s var(--ease-b); }
+.mm-play .mm-node.lit::after { opacity: 1; transform: none; }
+.mm-play .mm-node.lit:not(.mm-core) { box-shadow: inset 0 0 0 2px var(--m-lit-edge); background: var(--m-lit-bg); }
+.mm-play .mm-core::after { display: none; }
+.mm-play .mm-lines g.lit .ln { stroke: var(--m-lit-edge, var(--accent)); stroke-opacity: 1; stroke-dasharray: none; }
+.mm-play .mm-lines .dot { display: none; }
+html.js:not(.rm) .mm-play .mm-node:not(.mm-core) { transition-delay: calc(0.12s + var(--i, 0) * 40ms); }
+html.js:not(.rm) .mm-play .mm-lines g { transition: transform 0.45s var(--ease-a) calc(0.05s + var(--i, 0) * 30ms); }
+.mm-tok { position: absolute; z-index: 2; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 7px; background: var(--accent); opacity: 0; will-change: transform; transition: opacity 0.25s var(--ease-a); pointer-events: none; }
+.mm-tok::after { content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 3px; border-radius: 2px; background: var(--on-accent); box-shadow: 0 5px 0 var(--on-accent); }
+.mm.stack .mm-tok { display: none; }
+html.rm .mm-tok { display: none; }
+.pj-map .mm-node b { font-size: clamp(14px, 1.15vw, 16px); }
+.pj-map .mm-node span { font-size: clamp(10.5px, 0.85vw, 12px); letter-spacing: 0.05em; }
+.pj-map .mm-core b { font-size: clamp(16px, 1.4vw, 21px); }
+/* narrow: one column, the core first, a short dashed connector above each box */
+.mm.stack .mm-grid { display: flex; flex-direction: column; gap: 22px; padding: 18px; }
+.mm.stack .mm-col { display: contents; }
+.mm.stack .mm-core { align-self: stretch; }
+.mm.stack .mm-lines { display: none; }
+.mm.stack .mm-node:not(.mm-core)::before { content: ""; position: absolute; left: 26px; bottom: 100%; height: 22px; border-left: 2px dotted var(--ink-soft); opacity: 0.6; }
+.mm.stack .mm-node:not(.mm-core)::after { content: ""; position: absolute; left: 23px; bottom: 100%; margin-bottom: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+html.js:not(.rm) .mm.stack.flow .mm-node:not(.mm-core)::after { animation: mm-drop 2.6s var(--ease-a) calc(1s + var(--i, 0) * 0.3s) infinite backwards; }
+@keyframes mm-drop { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(14px); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+
+/* ---------- phone and narrow ---------- */
+@media (max-width: 900px) {
+  .pp-mods { columns: 1; }
+}
+@media (max-width: 620px) {
+  .pp-mods li { grid-template-columns: 2.6em minmax(0, 1fr); }
+  .pp-mods span { grid-column: 2; margin-top: 2px; }
+  /* without JavaScript nobody measures the map: a phone gets the one column all the same (no lines either way) */
+  html:not(.js) .mm-grid { display: flex; flex-direction: column; gap: 22px; padding: 18px; }
+  html:not(.js) .mm-col { display: contents; }
+  html:not(.js) .mm-core { align-self: stretch; }
+}
+/* a map already drawn this visit, shown again (back from a project page): no draw-in (lib/chapters.client.ts) */
+.mm.mm-now, .mm.mm-now * { transition: none !important; }

@@ -1,0 +1,52 @@
+/* ---------- phase 6g idea 3: the page as eight steps ---------- */
+/* "03 / 08" above every heading (decoration: the heading and the menu say the same in real text). */
+.step-no { margin-bottom: clamp(10px, 1.2vw, 16px); font-size: var(--t-small); line-height: 1.2; font-weight: 600; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; }
+.step-no b { font-weight: 600; color: var(--ink); }
+.hero-cue .step-no { margin: 0; }
+.step-host { position: relative; }
+.step-no.up { position: absolute; left: 0; bottom: 100%; margin-bottom: 10px; } /* above the heading without moving it */
+.contact .step-no { color: var(--on-dark-soft); }
+.contact .step-no b { color: var(--on-dark); }
+/* in the sections that hold the screen the number sits where the header is; on a short window it steps back while
+   the header shows (html.header-away: lib/headerHide.client.ts) */
+@media (max-height: 839px) {
+  html.pinned .exp-sticky .step-no, html.pinned .run-intro .step-no { transition: opacity 0.35s var(--ease-a), transform 0.8s var(--ease-a); }
+  html.pinned:not(.header-away) .exp-sticky .step-no, html.pinned:not(.header-away) .run-intro .step-no { opacity: 0; }
+}
+
+/* The step rail. Wide screens with a mouse (the pinned layout): a thin line in the right margin, a dot for each of
+   the eight sections, and a small job token that rides down it with the scroll; its label slides out for a moment
+   at each new section. Phones, touch and reduced motion (the stacked layout): a thin amber line along the top edge
+   instead. lib/rail.client.ts moves one thing per frame. Nothing here can be pressed or focused; screen readers
+   skip it (the menu carries the real "you are here"). */
+.rail, .topline { display: none; pointer-events: none; }
+html.js.pinned .rail { display: block; }
+html.js.stacked .topline { display: block; }
+.rail { --len: clamp(220px, 42vh, 380px); --rail-line: var(--field); --rail-tok: var(--ink); --rail-cut: var(--ground); --rail-mark: var(--accent-thin); position: fixed; z-index: 15; right: calc(var(--pad) / 2); top: 50%; width: 0; height: var(--len); margin-top: calc(var(--len) / -2); }
+.rail.dark { --rail-line: var(--rail-dim); --rail-tok: var(--on-dark); --rail-cut: var(--dark); --rail-mark: var(--accent); }
+/* dark theme: the rail's line and dots are the pale values on every section, and its label is a light pill, so the number is not amber */
+@media not print {
+  html[data-theme="dark"] .rail { --rail-line: var(--rail-dim); }
+  html[data-theme="dark"] .rail-label b { color: inherit; }
+}
+.rail-line { position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--rail-line); overflow: hidden; transition: background-color 0.4s var(--ease-a); }
+.rail-line i { position: absolute; inset: 0; background: var(--rail-mark); transform-origin: 50% 0; transform: scaleY(0); }
+.rail-dots li { position: absolute; left: -3px; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--rail-line); transition: background-color 0.4s var(--ease-a); }
+/* the eight dots, evenly from the top of the line to its bottom */
+.rail-dots li:nth-child(1) { top: 0%; }
+.rail-dots li:nth-child(2) { top: 14.286%; }
+.rail-dots li:nth-child(3) { top: 28.571%; }
+.rail-dots li:nth-child(4) { top: 42.857%; }
+.rail-dots li:nth-child(5) { top: 57.143%; }
+.rail-dots li:nth-child(6) { top: 71.429%; }
+.rail-dots li:nth-child(7) { top: 85.714%; }
+.rail-dots li:nth-child(8) { top: 100%; }
+.rail-dots li.past { background: var(--rail-mark); }
+.rail-token { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 5px; background: var(--rail-tok); will-change: transform; transition: background-color 0.4s var(--ease-a); }
+.rail-token::after { content: ""; position: absolute; left: 4px; right: 4px; top: 5px; height: 2px; border-radius: 1px; background: var(--accent); box-shadow: 0 4px 0 var(--rail-cut); }
+.rail-label { position: absolute; right: 26px; top: 50%; margin-top: -15px; height: 30px; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 99px; background: var(--rail-tok); color: var(--rail-cut); font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateX(10px) scale(0.92); transform-origin: 100% 50%; transition: opacity 0.3s var(--ease-b), transform 0.4s var(--ease-b), background-color 0.4s var(--ease-a), color 0.4s var(--ease-a); }
+.rail-label b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.rail.dark .rail-label b { color: inherit; }
+.rail-label.on { opacity: 1; transform: none; transition: opacity 0.3s var(--ease-a), transform 0.35s var(--ease-a), background-color 0.4s var(--ease-a), color 0.4s var(--ease-a); }
+.topline { position: fixed; z-index: 21; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 3px; }
+.topline i { display: block; height: 100%; background: var(--accent-thin); transform-origin: 0 50%; transform: scaleX(0); }

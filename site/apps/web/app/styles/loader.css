@@ -1,0 +1,13 @@
+/* ---------- loader ---------- */
+#loader { position: fixed; inset: 0; z-index: 60; background: var(--dark); color: var(--on-dark); display: grid; place-items: center; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+#loader.out { transition: clip-path 0.55s var(--ease-b); clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+#loader .bar { width: 120px; height: 12px; border-radius: 4px; background: var(--dark-panel); overflow: hidden; }
+#loader .bar i { display: block; height: 100%; background: var(--on-dark); transform-origin: 0 50%; transform: scaleX(0); }
+#loader .count { position: absolute; left: var(--pad); bottom: 30px; font-size: clamp(38px, 5vw, 70px); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+html:not(.js) #loader, html.rm #loader, html.noload #loader { display: none; }
+#loader.done { display: none; }
+/* dark: the wipe uncovers a dark page, so its edge carries a 2px line of mint light */
+@media not print {
+html[data-theme="dark"] #loader::after { content: ""; position: absolute; inset: 0; border-left: 2px solid var(--glow); opacity: 0; pointer-events: none; }
+html[data-theme="dark"] #loader.out::after { opacity: 1; transform: translateX(100%); transition: transform 0.55s var(--ease-b); }
+}

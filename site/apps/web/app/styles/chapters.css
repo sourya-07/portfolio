@@ -1,0 +1,63 @@
+/* ---------- Projects B "Chapters" (phase 6i, owner's pick 6 Dec; the snapshot's design/demo/src/extras.css) ----------
+   One set of markup (components/sections/Projects.tsx), two views:
+   - the cards (the base rules below): phones, touch, reduced motion, no JavaScript and a window too short for a
+     chapter (`nofit`). Two to a row on a wide screen (the third, `wide`, across the row), one column on a phone; each card has a large number.
+   - the chapters (html.pinned .work:not(.nofit), set before the first paint by root.tsx's head script; lib/chapters.client.ts
+     checks the fit and drives it): each project holds the whole screen for a moment. Left: its number, a very large
+     title, its line, its technology, "View project". Right: its module map on a dark panel, played by the scroll.
+     Behind: a huge outlined word that moves a quarter as far as the page.
+   Only transforms and opacity move. */
+
+/* the parts only the chapters show; the wrappers are not boxes in the cards view */
+.pj-stage, .pj-left, .pj-list { display: contents; }
+.pj-maps, .pj-words, .card-what, .card-cue, .card-chips { display: none; }
+.card-no b { font-weight: inherit; }
+.card-no i { font-style: normal; }
+.work-gap { height: clamp(110px, 15vw, 220px); }
+
+/* ---------- the cards: a large number beside the title, its line and its technology ---------- */
+.work .card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(12px, 1.6vw, 22px); align-content: start; }
+.work .card-pic { grid-column: 1 / -1; }
+.work .card-tags { display: contents; }
+.work .card-no { display: block; grid-column: 1; grid-row: 2 / span 3; margin-top: 16px; font-size: clamp(44px, 5vw, 72px); line-height: 0.86; font-weight: 500; letter-spacing: -0.05em; color: var(--ink); }
+.work .card-no i { display: none; }
+.work .card-title { grid-column: 2; grid-row: 2; margin-top: 14px; }
+.work .card-what { display: block; grid-column: 2; grid-row: 3; margin-top: 8px; line-height: 1.42; max-width: 44ch; }
+.work .card-tech { grid-column: 2; grid-row: 4; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+
+/* ---------- the chapters ---------- */
+/* The box's height before the script measures (and so when the browser restores a reload at depth): one screen,
+   the rests before and after (0.08 and 0.14 of a screen) and one screen per project. 4.22 = 1.22 + 3 projects
+   (lib/chapters.ts chapterHeight; checked by lib/chapters.test.ts). */
+html.pinned .work:not(.nofit) .cards { display: block; height: calc(100vh * 4.22); margin-top: clamp(20px, 3vw, 40px); }
+html.pinned .work:not(.nofit) .pj-stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: clamp(26px, 3.6vw, 64px); align-items: center; padding: 96px 0 clamp(24px, 4vh, 44px); }
+html.pinned .work:not(.nofit) .pj-words { display: block; position: absolute; z-index: 0; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); top: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+.pj-words span { position: absolute; left: 4vw; bottom: 1vh; font-size: clamp(170px, 27vw, 470px); line-height: 0.8; font-weight: 600; letter-spacing: -0.05em; white-space: nowrap; color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--field) 62%, var(--ground)); opacity: 0; transition: opacity 0.6s var(--ease-a); will-change: transform; }
+.pj-words span.on { opacity: 1; }
+/* thin, quiet outlines that would sink into the dark ground get one step more */
+@media not print { html[data-theme="dark"] .pj-words span { -webkit-text-stroke-color: color-mix(in srgb, var(--field) 85%, var(--ground)); } }
+html.pinned .work:not(.nofit) .pj-left { position: relative; z-index: 1; display: block; min-width: 0; }
+html.pinned .work:not(.nofit) .pj-list { display: grid; }
+html.pinned .work:not(.nofit) .card { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; width: auto; opacity: 0; transform: translateY(30px); pointer-events: none; transition: opacity 0.45s var(--ease-a), transform 0.5s var(--ease-a); }
+html.pinned .work:not(.nofit) .card.on { opacity: 1; transform: none; pointer-events: auto; }
+html.pinned .work:not(.nofit) .card-pic { display: none; }
+/* the technology line stays for screen readers (the chips that show it are aria-hidden) */
+html.pinned .work:not(.nofit) .card-tech { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+html.pinned .work:not(.nofit) .card-no { order: 0; margin-top: 0; font-size: var(--t-small); line-height: inherit; font-weight: 600; letter-spacing: 0.03em; color: var(--ink-soft); }
+html.pinned .work:not(.nofit) .card-no i { display: inline; }
+html.pinned .work:not(.nofit) .card-no b { color: var(--ink); }
+html.pinned .work:not(.nofit) .card-title { order: 1; margin: clamp(8px, 1.4vh, 14px) 0 0; font-size: clamp(40px, min(6.2vw, 11vh), 100px); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance; }
+html.pinned .work:not(.nofit) .card-title::before { display: none; }
+html.pinned .work:not(.nofit) .card-what { order: 2; margin-top: clamp(12px, 2vh, 22px); font-size: var(--t-m); line-height: 1.42; max-width: 36ch; }
+html.pinned .work:not(.nofit) .card-chips { display: flex; flex-wrap: wrap; gap: 8px; order: 3; margin-top: clamp(12px, 2vh, 20px); }
+.work .card-chips .chip { background: var(--field-soft); }
+html.pinned .work:not(.nofit) .card-cue { display: inline-flex; order: 4; align-items: center; gap: 10px; height: 46px; margin-top: clamp(14px, 2.4vh, 26px); padding: 0 22px; border-radius: 99px; background: var(--ink); color: var(--ground); font-size: var(--t-small); font-weight: 600; transition: background-color 0.4s var(--ease-a), color 0.4s var(--ease-a); }
+html.pinned .work:not(.nofit) .card:hover .card-cue, html.pinned .work:not(.nofit) .card:focus-visible .card-cue { background: var(--accent); color: var(--on-accent); }
+.card-cue .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+html.pinned .work:not(.nofit) .pj-maps { position: relative; z-index: 1; display: grid; min-width: 0; }
+.pj-map { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; transform: translateY(34px) scale(0.98); transition: opacity 0.45s var(--ease-a), transform 0.6s var(--ease-b), visibility 0s linear 0.45s; }
+.pj-map.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+/* until the script has picked a chapter (before hydration, or if it never runs) the first project shows, not an empty stage */
+html.pinned .work:not(.nofit) .pj-list:not(:has(.card.on)) .card:first-child { opacity: 1; transform: none; pointer-events: auto; }
+html.pinned .work:not(.nofit) .pj-maps:not(:has(.pj-map.on)) .pj-map:first-child { opacity: 1; visibility: visible; transform: none; }
+html.pinned .work:not(.nofit) .pj-maps:not(:has(.pj-map.on)) .pj-map:first-child .mm.wait .mm-node { opacity: 1; transform: none; }

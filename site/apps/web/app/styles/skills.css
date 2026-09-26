@@ -1,0 +1,95 @@
+/* ---------- Skills and study, phase 6j: B "Web" and the A-style list (the demo's extras.css, final-picks snapshot) ----------
+   Which view shows is decided here, from the layout mode the head script sets before the first paint:
+   - the web: html.pinned (wide screen, mouse, normal motion) and not .nofit (lib/skills.client.ts sets .nofit where
+     the written-out group does not fit the held screen or the web would be narrower than 520 px);
+   - the list: everything else, also without JavaScript.
+   Only transforms, opacity and stroke-dashoffset move. */
+
+/* the parts the views add; in the list view the web's wrappers are not boxes at all */
+.sk-ic, .sk-rail, .web { display: none; }
+.sk-item { display: inline; }
+.web-tall, .web-stage, .web-side { display: contents; }
+/* the study block comes after the skills in the page (keyboard order); the list view still draws it first */
+.skills .study { order: -1; }
+
+/* ---------- the list: the groups hang on a line; a job token rides down it and ticks each one ---------- */
+:is(html:not(.pinned) .skills, .skills.nofit) .skills-grid { position: relative; }
+:is(html:not(.pinned) .skills, .skills.nofit) .skill-rows { gap: 10px; padding-left: 44px; }
+:is(html:not(.pinned) .skills, .skills.nofit) .skill-row { position: relative; grid-template-columns: 1fr; gap: 10px; padding: 18px 20px 20px; border-radius: 16px; }
+:is(html:not(.pinned) .skills, .skills.nofit) .skill-row::before { content: ""; position: absolute; left: -37px; top: 19px; width: 14px; height: 14px; border-radius: 50%; background: var(--field); box-shadow: 0 0 0 5px var(--ground); transition: background-color 0.3s var(--ease-a); }
+:is(html:not(.pinned) .skills, .skills.nofit) .skill-row.past::before { background: var(--accent-thin); }
+:is(html:not(.pinned) .skills, .skills.nofit) .skill-row dt { transition: color 0.3s var(--ease-a); }
+:is(html:not(.pinned) .skills, .skills.nofit) .skill-row.past dt { color: var(--ink); }
+:is(html:not(.pinned) .skills, .skills.nofit) .skill-row dd { display: flex; flex-wrap: wrap; gap: 8px; font-size: 15px; line-height: 1.2; }
+:is(html:not(.pinned) .skills, .skills.nofit) .sk-sep { display: none; }
+:is(html:not(.pinned) .skills, .skills.nofit) .sk-item { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 14px; border-radius: 99px; background: var(--ground); font-weight: 600; }
+:is(html:not(.pinned) .skills, .skills.nofit) .sk-ic { display: block; flex: 0 0 auto; width: 16px; height: 16px; fill: var(--ink-soft); }
+html.js:not(.rm) :is(html:not(.pinned) .skills, .skills.nofit) .sk-item { transition: opacity 0.45s var(--ease-a) calc(var(--i, 0) * 45ms), transform 0.55s var(--ease-b) calc(var(--i, 0) * 45ms); }
+html.js:not(.rm) :is(html:not(.pinned) .skills, .skills.nofit) .skill-row.sk-wait .sk-item { opacity: 0; transform: translateY(8px) scale(0.92); }
+:is(html:not(.pinned) .skills, .skills.nofit) .sk-rail.placed { display: block; position: absolute; width: 2px; border-radius: 2px; background: var(--field); pointer-events: none; }
+.sk-rail i { position: absolute; inset: 0; border-radius: 2px; background: var(--accent-thin); transform-origin: 50% 0; transform: scaleY(0); }
+.sk-rail b { position: absolute; left: -10px; top: -11px; width: 22px; height: 22px; border-radius: 7px; background: var(--ink); will-change: transform; }
+.sk-rail b::after { content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 3px; border-radius: 2px; background: var(--accent); box-shadow: 0 5px 0 var(--ground); }
+html.rm .sk-rail b { display: none; }
+:is(html:not(.pinned) .skills, .skills.nofit) .study { gap: 0; }
+.skills .study > div { padding: 20px 0 22px; border-top: 2px solid var(--field-soft); }
+.skills .study h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.skills .study h3::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--accent); }
+@media (min-width: 901px) { :is(html:not(.pinned) .skills, .skills.nofit) .study { position: sticky; top: 110px; align-self: start; } }
+
+/* ---------- the web: the section holds the screen; a web of hubs and skills on a soft mint panel ---------- */
+/* Left: the group the view rests on, written out (the same rows, one at a time). Right: the web. The scroll moves the
+   view from hub to hub. The lit hub is amber, its lines and edges deep amber; the other groups get softer fills and
+   softer text (nothing fades: every text stays at 6.5:1 or more). The study block follows below, three across.
+   Every colour of the web is a --web-* token (styles/tokens.css), so a dark build can map them. */
+html.pinned .skills:not(.nofit) .skills-grid { display: flex; flex-direction: column; gap: 0; margin-top: clamp(18px, 2.6vw, 36px); }
+/* the held screen's height before the script measures it (the same formula: H + 0.1 H + 0.2 H + 7 × 0.46 H) */
+html.pinned .skills:not(.nofit) .web-tall { display: block; order: 1; height: 452vh; }
+html.pinned .skills:not(.nofit) .web-stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 96px 0 clamp(24px, 4vh, 44px); }
+html.pinned .skills:not(.nofit) .web-side { display: block; min-width: 0; }
+html.pinned .skills:not(.nofit) .skill-rows { display: grid; counter-reset: sk; }
+/* (the rows keep the page's .fade transition, as in the demo: a row comes in over 0.8 s, the one it replaces goes at once) */
+html.pinned .skills:not(.nofit) .skill-row { grid-area: 1 / 1; display: block; padding: 0; background: none; border-radius: 0; counter-increment: sk; opacity: 0; visibility: hidden; transform: translateY(22px); }
+html.pinned .skills:not(.nofit) .skill-row.on:not(.wait) { opacity: 1; visibility: visible; transform: none; }
+html.pinned .skills:not(.nofit) .skill-row::before { content: counter(sk, decimal-leading-zero) " / 07"; display: block; margin-bottom: 12px; font-size: var(--t-small); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; color: var(--ink-soft); }
+html.pinned .skills:not(.nofit) .skill-row dt { font-size: clamp(30px, 3.4vw, 54px); line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
+html.pinned .skills:not(.nofit) .skill-row dd { margin-top: clamp(12px, 2vh, 20px); font-size: var(--t-m); line-height: 1.5; }
+html.pinned .skills:not(.nofit) .web { display: block; position: relative; height: 100%; min-height: 0; border-radius: var(--radius); background: var(--web-bg); color: var(--web-ink); box-shadow: inset 0 0 0 1px var(--edge); overflow: hidden; }
+html.pinned .skills:not(.nofit) .study { order: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(22px, 4vw, 70px); margin-top: clamp(30px, 4vw, 60px); }
+.web-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.web-lines { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+.web-lines .ln { fill: none; stroke: var(--web-line); stroke-width: 1.5; transition: stroke 0.35s var(--ease-a), stroke-width 0.35s var(--ease-a); }
+.web-lines .ln.hot { stroke-width: 2.5; }
+.web-lines g.lit .ln { stroke: var(--web-line-lit); stroke-width: var(--web-line-lit-w); }
+.web-lines g.lit .ln.hot { stroke: var(--web-line-hot); stroke-width: var(--web-line-hot-w); }
+.web-lines .dot { fill: none; stroke: var(--web-dot); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.01 var(--len, 300); opacity: 0; }
+html.js:not(.rm) .web.live .web-lines g.lit .dot { animation: sk-flow 2.8s linear calc(var(--i, 0) * 0.3s) infinite backwards; }
+@keyframes sk-flow { 0% { stroke-dashoffset: 0; opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { stroke-dashoffset: calc(var(--len, 400) * -1px); opacity: 0; } }
+.web-me, .web-hub, .web-node { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.web-me { left: 0; top: 0; padding: 16px 26px; border-radius: 99px; background: var(--web-me-bg); color: var(--web-me-ink); font-size: 20px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
+.web-hub i, .web-node i { display: flex; align-items: center; gap: 7px; font-style: normal; border-radius: 99px; transition: background-color 0.35s var(--ease-a), color 0.35s var(--ease-a), opacity 0.35s var(--ease-a), box-shadow 0.25s var(--ease-a); }
+.web-hub i { padding: 11px 18px; background: var(--web-hub-bg); color: var(--web-hub-ink); box-shadow: inset 0 0 0 1.5px var(--web-hub-edge); font-size: 15px; font-weight: 600; }
+.web .web-hub.lit i { background: var(--web-hub-lit-bg); color: var(--web-hub-lit-ink); box-shadow: inset 0 0 0 1.5px var(--web-hub-lit-edge); }
+.web-node { color: var(--web-node-ink); }
+.web-node i { padding: 8px 13px; background: var(--web-node-bg); box-shadow: inset 0 0 0 1px var(--web-node-edge); font-size: 14px; font-weight: 600; }
+.web-node .sk-ic { display: block; width: 14px; height: 14px; fill: currentColor; opacity: 0.8; }
+.web .web-node.lit i { background: var(--web-node-lit-bg); box-shadow: inset 0 0 0 1.5px var(--web-node-lit-edge); }
+.web .web-node.hot i, .web .web-node:focus-visible i { opacity: 1; background: var(--web-hot-bg); color: var(--web-hot-ink); box-shadow: none; }
+/* the groups that are not lit: softer fills and softer text (--web-dim-opacity is 1 here: nothing fades) */
+.web.has-lit .web-hub:not(.lit) i { opacity: var(--web-dim-opacity); background: var(--web-dim-hub-bg); color: var(--web-dim-ink); }
+.web.has-lit .web-node:not(.lit) i { opacity: var(--web-dim-opacity); background: var(--web-dim-node-bg); color: var(--web-dim-ink); }
+.web.has-lit .web-lines g:not(.lit) .ln { stroke: var(--web-line-dim); }
+/* amber alone is 1.8:1 on the panel: an ink line outside the focus ring carries it (13.6:1); a first shadow in the
+   panel's colour keeps the gap between the chip and the ring clear */
+.web :is(.web-hub, .web-node):focus-visible { box-shadow: 0 0 0 3px var(--web-focus-gap), 0 0 0 8px var(--web-focus-edge); }
+html.js:not(.rm) .web.live .web-node.lit, html.js:not(.rm) .web.live .web-hub.lit { animation: sk-drift var(--d, 6s) ease-in-out var(--dl, 0s) infinite alternate; }
+@keyframes sk-drift { from { translate: -3px 2px; } to { translate: 3px -3px; } }
+.web-read { position: absolute; z-index: 2; left: 14px; bottom: 14px; max-width: calc(100% - 28px); padding: 9px 14px; border-radius: 12px; background: var(--web-hot-bg); color: var(--web-hot-ink); font-size: 14px; line-height: 1.3; font-weight: 500; opacity: 0; transform: translateY(8px); transition: opacity 0.25s var(--ease-a), transform 0.3s var(--ease-a); pointer-events: none; }
+.web-read.on { opacity: 1; transform: none; }
+.web-read b { font-weight: 600; margin-right: 8px; }
+
+/* ---------- phone and narrow ---------- */
+@media (max-width: 900px) {
+  :is(html:not(.pinned) .skills, .skills.nofit) .skill-rows { padding-left: 34px; }
+  :is(html:not(.pinned) .skills, .skills.nofit) .skill-row::before { left: -29px; }
+}

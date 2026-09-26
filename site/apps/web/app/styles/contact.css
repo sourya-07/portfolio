@@ -1,0 +1,79 @@
+/* ---------- contact ---------- */
+.contact { position: relative; color: var(--on-dark); min-height: 100vh; min-height: 100svh; padding: clamp(110px, 16vh, 190px) var(--pad) clamp(60px, 9vh, 110px); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(26px, 5vw, 80px); align-items: start; }
+.contact h2 { color: var(--on-dark); }
+.contact-sub { margin-top: 20px; font-size: var(--t-m); color: var(--on-dark-soft); max-width: 30ch; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.contact-links a { background: var(--dark-panel); color: var(--on-dark); }
+.contact-links a:hover { background: var(--accent); color: var(--on-accent); }
+.form-card { background: var(--dark-panel); border-radius: var(--radius); padding: clamp(20px, 2.6vw, 36px); }
+.field { display: block; margin-bottom: 16px; }
+.field span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 7px; color: var(--on-dark-soft); }
+.field input, .field textarea { width: 100%; font: inherit; font-size: 17px; color: var(--on-dark); background: var(--dark); border: 2px solid transparent; border-radius: 12px; padding: 13px 15px; transition: border-color 0.2s var(--ease-a); }
+.field textarea { min-height: 128px; resize: vertical; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+.field.bad input, .field.bad textarea { border-color: var(--err); }
+.field .err { display: none; margin-top: 6px; font-size: 14px; color: var(--err-text); font-weight: 500; }
+.field.bad .err { display: block; }
+.form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+/* the 24ch basis keeps the button beside the note at 1280 (Figtree is wider than the demo font) and still wraps on phones */
+.privacy { font-size: 13px; color: var(--on-dark-soft); max-width: 36ch; flex: 1 1 24ch; min-width: 0; }
+/* the demo's switch; Contact.tsx animates the card's height between the two (no jump) */
+.tracker { display: none; }
+.form-card.sent form { display: none; }
+.form-card.sent .tracker { display: block; }
+.tracker h3:focus { outline: none; }
+.tracker h3:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+/* the trap field: out of sight and out of reach, but not display:none (some bots skip those) */
+.trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.form-card form { position: relative; }
+.pill.sending { cursor: progress; }
+.pill.sending .dot { animation: send-dot 0.9s var(--ease-a) infinite alternate; }
+@keyframes send-dot { to { opacity: 0.25; transform: scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { .pill.sending .dot { animation: none; } }
+html.rm .pill.sending .dot { animation: none; }
+.form-fail { margin-top: 14px; font-size: 15px; font-weight: 500; color: var(--on-dark); }
+.form-fail:empty { margin-top: 0; }
+.form-fail a { color: var(--accent); }
+/* without JavaScript (phase 9c F1): Send stays disabled and looks it; the noscript line points to email */
+html:not(.js) #contactForm button[type="submit"] { opacity: 0.55; cursor: not-allowed; }
+.form-noscript { margin-top: 14px; font-size: 15px; font-weight: 500; color: var(--on-dark); }
+.form-noscript a { color: var(--accent); }
+.tracker h3 { font-size: var(--t-l); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+.tracker-line { position: relative; margin: 34px 6px 14px; height: 10px; border-radius: 99px; background: var(--dark); }
+.tracker-fill { position: absolute; inset: 0; border-radius: 99px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.7s var(--ease-a); }
+.tracker-token { position: absolute; top: -13px; left: 0; width: 36px; height: 36px; margin-left: -18px; border-radius: 11px; background: var(--on-dark); transition: left 0.7s var(--ease-a), transform 0.7s var(--ease-a), background-color 0.4s; }
+/* the tracker's three steps by data-step and the Sent colour by data-stage (phase 9c F10: no style attribute, so the CSP needs no 'unsafe-inline') */
+.tracker[data-step="0"] .tracker-fill { transform: scaleX(0.02); }
+.tracker[data-step="1"] .tracker-fill { transform: scaleX(0.5); }
+.tracker[data-step="2"] .tracker-fill { transform: scaleX(1); }
+.tracker[data-step="0"] .tracker-token { left: 0%; transform: rotate(0deg); }
+.tracker[data-step="1"] .tracker-token { left: 50%; transform: rotate(180deg); }
+.tracker[data-step="2"] .tracker-token { left: 100%; transform: rotate(360deg); }
+.tracker[data-stage="sent"] .tracker-token { background: var(--accent); }
+html.rm .tracker-fill, html.rm .tracker-token { transition: none; }
+.tracker-steps { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 15px; font-weight: 600; color: var(--on-dark-soft); }
+.tracker-steps li:nth-child(2) { text-align: center; }
+.tracker-steps li:nth-child(3) { text-align: right; }
+.tracker-steps li.on { color: var(--on-dark); }
+.tracker-msg { margin-top: 22px; font-size: var(--t-m); min-height: 3em; }
+.tracker-msg a { color: var(--accent); }
+.tracker .pill { margin-top: 16px; }
+/* phase 6g idea 6: one press on the email pill copies the address and the label rolls to "Copied" for two seconds
+   (components/EmailPill.tsx). Without JavaScript it is the plain "Email" link. */
+.pill-copy .cp-a, .pill-copy .cp-b { display: none; }
+html.js .pill-copy { display: inline-grid; align-items: center; justify-items: center; overflow: hidden; }
+html.js .pill-copy .cp-plain { display: none; }
+html.js .pill-copy .cp-a, html.js .pill-copy .cp-b { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 10px; transition: transform 0.35s var(--ease-a), opacity 0.25s var(--ease-a); }
+.pill-copy .cp-b { opacity: 0; transform: translateY(130%); }
+.pill-copy.copied .cp-a { opacity: 0; transform: translateY(-130%); }
+.pill-copy.copied .cp-b { opacity: 1; transform: none; }
+.contact-links a.pill-copy.copied { background: var(--accent); color: var(--on-accent); }
+/* on a wide screen the links must stay on one row (a second row would reach the avatar on a short window), so the
+   pill keeps its word and gains the copy sign; in one column, where the links wrap anyway, it shows the address */
+.pill-copy .cp-addr { display: none; }
+@media (max-width: 900px) { .pill-copy .cp-word { display: none; } .pill-copy .cp-addr { display: inline; } }
+.cp-ic { flex: 0 0 auto; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cp-b .cp-ic { stroke-width: 2.3; }
+html.rm .pill-copy .cp-a, html.rm .pill-copy .cp-b { transform: none; transition: opacity 0.2s var(--ease-a); }
+/* the hidden field the older copy uses (lib/copyText.ts) */
+.copy-field { position: fixed; left: 0; top: 0; opacity: 0; }

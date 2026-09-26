@@ -1,0 +1,12 @@
+/* ---------- dark mode: the sun/moon pill (phase 6k, K3; components/ThemeToggle.tsx) ---------- */
+/* The demo's "4 PILL" rules (design/demo/src/dark.css), unchanged: a round soft pill (46 x 46, the pills' own height,
+   so phones get more than the 44 px target) with two icons on top of each other; the one shown is the theme a press
+   gives (moon in light, sun in dark). Colours, hover, press and the dark-top look come from .pill / .pill-soft. */
+.look-pill { display: inline-grid; place-items: center; flex: 0 0 auto; width: 46px; padding: 0; }
+.look-pill .ti { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease-b), opacity 0.3s var(--ease-a); }
+.look-pill .ti-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+html[data-theme="dark"] .look-pill .ti-sun { opacity: 1; transform: none; }
+html[data-theme="dark"] .look-pill .ti-moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+html.rm .look-pill .ti { transition: none; }
+/* without JavaScript the pill could do nothing (the device decides, tokens.css), and dark exists only for Mint */
+html:not(.js) .look-pill, html:not([data-look="mint"]) .look-pill { display: none; }
