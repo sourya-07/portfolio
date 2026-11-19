@@ -1,0 +1,16 @@
+# Copy to site/.dockerignore before `fly deploy` (the builder reads the context root).
+**/node_modules
+**/dist
+**/build
+**/.react-router
+**/coverage
+**/test-results
+.e2e
+.git
+.env
+.env.*
+!.env.example
+apps/web
+!apps/web/package.json
+**/*.log
+**/*.test.ts
