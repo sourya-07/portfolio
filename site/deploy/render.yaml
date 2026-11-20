@@ -1,0 +1,63 @@
+# Render Blueprint for the API on Render's FREE web service ($0). Nothing here deploys by itself.
+# In Render: New > Blueprint, pick this repository, and set "Blueprint Path" to deploy/render.yaml.
+# The pages are NOT here: they go to Cloudflare Pages as static files (see deploy/README.md).
+#
+# What the free plan means for this API (read 6 Dec 2026, https://render.com/docs/free):
+# - It sleeps after 15 minutes with no visitors and takes about a minute to wake. WORKER_MODE=inline: the API
+#   sends each mail right after storing the message, and retries due ones on start and on later requests, so
+#   nothing needs to stay awake. The web waits up to 90 s for the first answer (VITE_API_WAKE_MS).
+# - Outbound SMTP (25, 465, 587) is blocked: mail goes through Resend's HTTPS API (MAIL_TRANSPORT=resend).
+# - One instance, no disk, may restart at any time: the rate limits live in memory (one instance is right), and
+#   the outbox table keeps every message safe across a restart.
+#
+# Secrets are `sync: false`: Render asks for their values when the Blueprint is created. Never write a value here.
+services:
+  - type: web
+    name: portfolio-api # change if the name is taken; the address becomes https://<name>.onrender.com
+    runtime: node
+    plan: free
+    region: singapore # next to Neon's aws-ap-southeast-1
+    branch: main
+    autoDeploy: false
+    # Only the API and the shared package are installed (as the Dockerfile does). --include=dev: the build needs
+    # TypeScript even though NODE_ENV=production. The migrations run last, so a failed migration fails the
+    # deploy and the running version stays (like Fly's release_command); they only go forward.
+    buildCommand: >-
+      npm ci --include=dev --workspace @portfolio/api --workspace @portfolio/shared --include-workspace-root &&
+      npm run build -w @portfolio/shared &&
+      npm run build -w @portfolio/api &&
+      npm run db:migrate:prod -w @portfolio/api
+    startCommand: npm run start -w @portfolio/api
+    healthCheckPath: /api/health
+    envVars:
+      # Not secret: plain values.
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: WORKER_MODE
+        value: inline
+      - key: MAIL_TRANSPORT
+        value: resend
+      - key: VISITOR_ACK
+        value: "false" # the visitor's "got it" mail needs a domain verified in Resend; leave off until then
+      - key: TRUST_PROXY
+        value: "1" # reported by Render users, not official: check it live (GOING-LIVE, last check)
+      - key: HEALTH_DB_CACHE_SECONDS
+        value: "1800" # Render's health checks then let the Neon database sleep between visitors
+      # PORT is set by Render itself; the API reads it.
+      # Secrets and per-site values: Render asks for each one.
+      - key: DATABASE_URL # Neon DIRECT connection string (no "-pooler" in the host), with sslmode=require
+        sync: false
+      - key: WEB_ORIGIN # the pages address, e.g. https://<name>.pages.dev, no trailing slash
+        sync: false
+      - key: TICKET_SECRET # openssl rand -hex 32
+        sync: false
+      - key: IP_HMAC_SECRET # openssl rand -hex 32, a different one
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: OWNER_EMAIL # the Resend account's own address while no domain is verified
+        sync: false
+      - key: MAIL_FROM # e.g. Portfolio <onboarding@resend.dev> until a domain is verified
+        sync: false
