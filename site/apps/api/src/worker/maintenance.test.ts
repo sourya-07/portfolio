@@ -140,13 +140,13 @@ describe("retention", () => {
   it("deletes a 13-month-old message with its outbox rows and keeps an 11-month-old one", async () => {
     const old = await messageAged(13);
     const recent = await messageAged(11);
-    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 1, visitors: 0, likes: 0 });
+    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 1, visitors: 0, likes: 0, rateLimits: 0 });
     expect(await exists(old.messageId)).toEqual({ message: false, outbox: 0 });
     expect(await exists(recent.messageId)).toEqual({ message: true, outbox: 2 });
   });
 
   it("runs at most once per 24 hours", async () => {
-    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 0, visitors: 0, likes: 0 });
+    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 0, visitors: 0, likes: 0, rateLimits: 0 });
     const old = await messageAged(13);
     expect(await runRetentionIfDue(db(), 12)).toBeNull();
     expect((await exists(old.messageId)).message).toBe(true);
@@ -158,7 +158,7 @@ describe("retention", () => {
 
     // 24 hours later: due again, and the mark moves to now.
     await db().query("update worker_state set last_run_at = now() - interval '24 hours' where key = $1", [RETENTION_KEY]);
-    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 1, visitors: 0, likes: 0 });
+    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 1, visitors: 0, likes: 0, rateLimits: 0 });
     expect((await exists(old.messageId)).message).toBe(false);
     const { rows } = await db().query<{ age: number }>("select extract(epoch from now() - last_run_at)::float8 as age from worker_state where key = $1", [RETENTION_KEY]);
     expect(rows[0]!.age).toBeLessThan(5);
@@ -173,7 +173,7 @@ describe("retention", () => {
   it("the period comes from RETENTION_MONTHS", async () => {
     const seven = await messageAged(7);
     const five = await messageAged(5);
-    expect(await runRetentionIfDue(db(), testConfig({ RETENTION_MONTHS: "6" }).retentionMonths)).toEqual({ messages: 1, visitors: 0, likes: 0 });
+    expect(await runRetentionIfDue(db(), testConfig({ RETENTION_MONTHS: "6" }).retentionMonths)).toEqual({ messages: 1, visitors: 0, likes: 0, rateLimits: 0 });
     expect((await exists(seven.messageId)).message).toBe(false);
     expect((await exists(five.messageId)).message).toBe(true);
   });

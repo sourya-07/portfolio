@@ -1,4 +1,4 @@
-import { apiBase } from "./contact/api";
+import { apiBase, hasApi } from "./contact/api";
 import { createCounter, fmtCount, rollValue, ROLL_AFTER_WIPE_MS, ROLL_MS, ROLL_NO_LOADER_MS, type Counter, type CounterView } from "./counter";
 import { counterApi } from "./counterApi";
 import { initEnv } from "./env.client";
@@ -12,9 +12,9 @@ let counter: Counter | null = null;
 /** The counter for this page load, or null when the build has no API address (the counter is then never shown). */
 export function getCounter(): Counter | null {
   if (counter) return counter;
-  const base = apiBase();
-  if (!base) return null;
-  counter = createCounter(counterApi(base));
+  if (!hasApi()) return null;
+  // "" when the API is on the site's own origin (relative /api paths)
+  counter = createCounter(counterApi(apiBase()));
   return counter;
 }
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apiWakeMs, DEFAULT_API_WAKE_MS, fetchTicket, mapFieldErrors, pollStatus, postContact, SEND_TIMEOUT_MS, TICKET_TIMEOUT_MS } from "./api";
+import { apiBase, apiWakeMs, DEFAULT_API_WAKE_MS, fetchTicket, hasApi, mapFieldErrors, pollStatus, postContact, SEND_TIMEOUT_MS, TICKET_TIMEOUT_MS } from "./api";
 
 const BASE = "http://api.test";
 const reply = (status: number, body?: unknown) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -20,6 +20,41 @@ describe("API wake time (VITE_API_WAKE_MS)", () => {
     expect(apiWakeMs("8000")).toBe(8000);
     expect(apiWakeMs(" 120000 ")).toBe(120_000);
     for (const bad of ["", "4999", "abc", "-1", "1e5", "9000.5"]) expect(apiWakeMs(bad), bad).toBe(90_000);
+  });
+});
+
+describe("API address (VITE_API_URL)", () => {
+  it("an address: the API on its own origin, trailing slashes dropped", () => {
+    expect(apiBase("https://api.example.com/", false)).toBe("https://api.example.com");
+    expect(hasApi("https://api.example.com", false)).toBe(true);
+  });
+
+  it("set but empty: the same origin (base \"\", relative /api paths), in production and in dev", () => {
+    for (const dev of [false, true]) {
+      expect(apiBase("", dev)).toBe("");
+      expect(apiBase("  ", dev)).toBe("");
+      expect(hasApi("", dev)).toBe(true);
+    }
+  });
+
+  it("unset: the local API in dev only; a production build has no API", () => {
+    expect(apiBase(undefined, true)).toBe("http://localhost:5181");
+    expect(hasApi(undefined, true)).toBe(true);
+    expect(apiBase(undefined, false)).toBe("");
+    expect(hasApi(undefined, false)).toBe(false);
+  });
+
+  it("the same origin sends every request to a relative /api path", async () => {
+    const urls: string[] = [];
+    const f = vi.fn((url: string | URL | Request) => {
+      urls.push(typeof url === "string" ? url : url instanceof URL ? url.href : url.url);
+      return Promise.resolve(reply(200, { ticket: "t" }));
+    });
+    const base = apiBase("", false);
+    await fetchTicket(base, { fetch: f as unknown as typeof fetch });
+    await postContact(base, { name: "A" }, { fetch: f as unknown as typeof fetch });
+    await pollStatus(base, "m 1", "tok", { fetch: f as unknown as typeof fetch });
+    expect(urls).toEqual(["/api/contact/ticket", "/api/contact", "/api/contact/m%201/status"]);
   });
 });
 

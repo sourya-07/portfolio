@@ -309,7 +309,7 @@ describe("folding in the daily retention sweep", () => {
     const before = (await caller(app, "10.0.0.9").stats().expect(200)).body as unknown;
     expect(before).toEqual({ visitors: 3, likes: 2, liked: false });
 
-    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 0, visitors: 2, likes: 1 });
+    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 0, visitors: 2, likes: 1, rateLimits: 0 });
     expect(await rows()).toEqual({ visitors: 1, likes: 1, foldedVisitors: 2, foldedLikes: 1 });
     expect((await caller(app, "10.0.0.9").stats().expect(200)).body).toEqual(before);
   });
@@ -341,7 +341,7 @@ describe("folding in the daily retention sweep", () => {
     const { rows: mark } = await db().query("select 1 from worker_state");
     expect(mark).toHaveLength(0);
     // The next run folds both.
-    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 0, visitors: 1, likes: 1 });
+    expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 0, visitors: 1, likes: 1, rateLimits: 0 });
     expect(await rows()).toEqual({ visitors: 0, likes: 0, foldedVisitors: 1, foldedLikes: 1 });
   });
 });
@@ -488,7 +488,7 @@ describe("site_counts row missing", () => {
       ]);
       await db().query("insert into site_likes (ip_hmac, liked_at) values ($1, now() - interval '13 months')", [counterHmac(secret, "10.1.0.1")]);
       expect((await caller(app, "10.1.0.9").stats().expect(200)).body).toEqual({ visitors: 2, likes: 1, liked: false });
-      expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 0, visitors: 1, likes: 1 });
+      expect(await runRetentionIfDue(db(), 12)).toEqual({ messages: 0, visitors: 1, likes: 1, rateLimits: 0 });
       expect(await rows()).toEqual({ visitors: 1, likes: 0, foldedVisitors: 1, foldedLikes: 1 });
       expect((await caller(app, "10.1.0.9").stats().expect(200)).body).toEqual({ visitors: 2, likes: 1, liked: false });
     } finally {

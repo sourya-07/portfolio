@@ -9,11 +9,13 @@
 //
 // Retention: once a day, messages older than RETENTION_MONTHS are deleted; their outbox rows go with
 // them (on delete cascade). Visitor and like rows older than that are folded: deleted, and their number
-// added to site_counts in the same transaction, so the totals never drop. The last run is kept in worker_state, so a restart or a second worker
+// added to site_counts in the same transaction, so the totals never drop. Rate-limit counters whose window is over
+// (RATE_LIMIT_STORE=postgres) are deleted too. The last run is kept in worker_state, so a restart or a second worker
 // process does not run it again within 24 hours.
 import type pg from "pg";
 import { withTransaction } from "../db/pool.ts";
 import { errorFields, type Logger } from "../logger.ts";
+import { deleteExpiredRateLimits } from "../rate-limit.ts";
 import { OWNER_BACKOFF_SECONDS, OWNER_MAX_ATTEMPTS } from "./send.ts";
 
 /** A row locked longer than this is taken back by the sweep. */
@@ -76,8 +78,11 @@ export async function sweep(pool: pg.Pool, options: { visitorAck: boolean }): Pr
 
 export const RETENTION_KEY = "retention";
 
-/** What one retention run removed: messages deleted, and visitor and like rows folded into the totals. */
-export type RetentionResult = { messages: number; visitors: number; likes: number };
+/**
+ * What one retention run removed: messages deleted, visitor and like rows folded into the totals, and rate-limit
+ * counters whose window was over.
+ */
+export type RetentionResult = { messages: number; visitors: number; likes: number; rateLimits: number };
 
 /**
  * Fold visitor and like rows older than `months` into site_counts: each statement deletes the old rows
@@ -124,7 +129,8 @@ export async function runRetentionIfDue(pool: pg.Pool, months: number): Promise<
     if (mark.rowCount !== 1) return null;
     const r = await client.query("delete from contact_messages where created_at < now() - make_interval(months => $1)", [months]);
     const folded = await foldOldCounts(client, months);
-    return { messages: r.rowCount ?? 0, ...folded };
+    const rateLimits = await deleteExpiredRateLimits(client);
+    return { messages: r.rowCount ?? 0, ...folded, rateLimits };
   });
 }
 
@@ -142,7 +148,7 @@ export async function housekeeping(pool: pg.Pool, options: { visitorAck: boolean
   try {
     const r = await runRetentionIfDue(pool, options.retentionMonths);
     if (r !== null) {
-      logger.info({ deleted: r.messages, foldedVisitors: r.visitors, foldedLikes: r.likes, months: options.retentionMonths }, "retention sweep done");
+      logger.info({ deleted: r.messages, foldedVisitors: r.visitors, foldedLikes: r.likes, rateLimits: r.rateLimits, months: options.retentionMonths }, "retention sweep done");
     }
   } catch (err) {
     logger.error(errorFields(err), "retention sweep failed; the next tick will try again");

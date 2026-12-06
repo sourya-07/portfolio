@@ -17,7 +17,7 @@ const fake = {
     subs.forEach((f) => f());
   },
 };
-vi.mock("../lib/contact/api", () => ({ apiBase: () => "http://api.test" }));
+vi.mock("../lib/contact/api", () => ({ apiBase: () => "http://api.test", hasApi: () => true }));
 vi.mock("../lib/counter.client", () => ({ getCounter: () => fake, startRoll: () => null, burst: () => {} }));
 
 let host: HTMLElement;

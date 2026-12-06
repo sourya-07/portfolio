@@ -7,19 +7,38 @@ export type Pool = pg.Pool;
 export const DEFAULT_CONNECT_TIMEOUT_MS = 10_000;
 
 /**
- * A pg pool. A statement runs at most 5 s on the server (statement_timeout) and the client gives up
- * after 7 s (query_timeout). Idle-client errors (for example the server restarting, or a scale-to-zero
- * database suspending) are logged, never thrown. TLS comes from the URL (`sslmode=require`, as Neon gives it,
- * is verified like verify-full by pg); `channel_binding=require` in the URL turns on SCRAM channel binding.
+ * A Neon pooled host (`ep-...-pooler.<region>...`): PgBouncer in transaction mode. It refuses session settings sent
+ * at connect (such as statement_timeout), so the pool leaves that one out there; set it on the role instead
+ * (docs/GOING-LIVE.md).
  */
-export function createPool(connectionString: string, logger?: Logger, max = 5, options: { connectTimeoutMs?: number } = {}): pg.Pool {
+export function isPoolerUrl(connectionString: string): boolean {
+  try {
+    return new URL(connectionString).hostname.split(".")[0]!.endsWith("-pooler");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A pg pool. A statement runs at most 5 s on the server (statement_timeout; not sent to a pooled host, see
+ * isPoolerUrl) and the client gives up after 7 s (query_timeout). Idle-client errors (for example the server
+ * restarting, or a scale-to-zero database suspending) are logged, never thrown. TLS comes from the URL
+ * (`sslmode=require`, as Neon gives it, is verified like verify-full by pg); `channel_binding=require` in the URL
+ * turns on SCRAM channel binding. Creating the pool opens no connection: the first query does.
+ */
+export function createPool(
+  connectionString: string,
+  logger?: Logger,
+  max = 5,
+  options: { connectTimeoutMs?: number; idleTimeoutMs?: number } = {},
+): pg.Pool {
   const pool = new pg.Pool({
     connectionString,
     max,
     connectionTimeoutMillis: options.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS,
     enableChannelBinding: /[?&]channel_binding=require(&|$)/.test(connectionString),
-    idleTimeoutMillis: 30_000,
-    statement_timeout: 5_000,
+    idleTimeoutMillis: options.idleTimeoutMs ?? 30_000,
+    ...(isPoolerUrl(connectionString) ? {} : { statement_timeout: 5_000 }),
     query_timeout: 7_000,
   });
   pool.on("error", (err) => {

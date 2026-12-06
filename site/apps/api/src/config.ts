@@ -40,7 +40,11 @@ export const configSchema = z.object({
   VISIT_LIMIT_PER_HOUR: z.coerce.number().int().min(1).default(30),
   LIKE_LIMIT_PER_HOUR: z.coerce.number().int().min(1).default(30),
   STATS_LIMIT_PER_HOUR: z.coerce.number().int().min(1).default(120),
-  TRUST_PROXY: trustProxy.default(false),
+  // Unset: false, except on Vercel (VERCEL=1), where it is 1 (see vercelDefaults below).
+  TRUST_PROXY: trustProxy.optional(),
+  // Where the rate-limit counters live. memory: in this process (right for one long-lived server). postgres: the
+  // rate_limits table, shared by every instance (needed on a serverless host). Unset: postgres on Vercel, else memory.
+  RATE_LIMIT_STORE: z.enum(["memory", "postgres"]).optional(),
   MAIL_TRANSPORT: z.enum(["json", "smtp", "resend"]).default("json"),
   MAIL_OUT_DIR: z.string().min(1).default("mail-out"),
   OWNER_EMAIL: z.email(),
@@ -54,6 +58,12 @@ export const configSchema = z.object({
   WORKER_IN_SERVER: bool.default(false),
   // A cold database (Neon free scales to zero) takes a few seconds to take the first connection.
   DB_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(60_000).default(10_000),
+  // Connections per process. A serverless instance needs few (it serves one request at a time or a handful with
+  // fluid compute), and every instance holds its own. Unset: 2 on Vercel, else 5.
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(20).optional(),
+  // An unused connection is closed after this long. Short on Vercel (an idle instance should not hold the database
+  // open). Unset: 5000 on Vercel, else 30000.
+  DB_IDLE_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(600_000).optional(),
   // How long /api/health reuses its database answer. A long value lets a scale-to-zero database sleep between
   // visitors even while the host runs health checks.
   HEALTH_DB_CACHE_SECONDS: z.coerce.number().int().min(1).max(86_400).default(5),
@@ -73,6 +83,8 @@ export const configSchema = z.object({
   // the host blocks the SMTP ports.
   RESEND_API_KEY: z.string().trim().min(1).optional(),
   RESEND_API_URL: z.url({ protocol: /^https?$/, error: "must be an http(s) URL" }).default("https://api.resend.com"),
+  // Set to "1" by Vercel itself (build and functions). Changes the defaults above and refuses what cannot work there.
+  VERCEL: z.string().optional(),
 }).superRefine((e, ctx) => {
   if (e.TICKET_SECRET === e.IP_HMAC_SECRET) {
     ctx.addIssue({ code: "custom", message: "must differ from TICKET_SECRET", path: ["IP_HMAC_SECRET"] });
@@ -85,6 +97,19 @@ export const configSchema = z.object({
   }
   if (e.WORKER_MODE === "inline" && e.WORKER_IN_SERVER) {
     ctx.addIssue({ code: "custom", message: "is for WORKER_MODE=listen; WORKER_MODE=inline already sends from the server", path: ["WORKER_IN_SERVER"] });
+  }
+  if (e.VERCEL === "1") {
+    // A Vercel function has no writable app folder, no long-lived process and no timer: mail goes over the network,
+    // sent inline after the response.
+    if (e.MAIL_TRANSPORT === "json") {
+      ctx.addIssue({ code: "custom", message: "json writes files, which a Vercel function cannot keep; use resend (or smtp) on Vercel", path: ["MAIL_TRANSPORT"] });
+    }
+    if (e.WORKER_MODE === "listen" || e.WORKER_IN_SERVER) {
+      ctx.addIssue({ code: "custom", message: "must be inline on Vercel (a function has no long-lived LISTEN connection or timer)", path: [e.WORKER_IN_SERVER ? "WORKER_IN_SERVER" : "WORKER_MODE"] });
+    }
+    if (e.RATE_LIMIT_STORE === "memory") {
+      ctx.addIssue({ code: "custom", message: "memory is per instance on Vercel; use postgres (or leave it unset)", path: ["RATE_LIMIT_STORE"] });
+    }
   }
   if (e.SMTP_USER && !e.SMTP_PASS) {
     ctx.addIssue({ code: "custom", message: "is required when SMTP_USER is set", path: ["SMTP_PASS"] });
@@ -127,6 +152,14 @@ export type Config = {
   workerInServer: boolean;
   /** pg connection timeout (a cold database takes longer for the first connection). */
   dbConnectTimeoutMs: number;
+  /** pg pool size for this process. */
+  dbPoolMax: number;
+  /** An idle pg connection is closed after this long. */
+  dbIdleTimeoutMs: number;
+  /** Where the rate-limit counters live. */
+  rateLimitStore: "memory" | "postgres";
+  /** Running on Vercel (VERCEL=1). */
+  onVercel: boolean;
   /** /api/health reuses its database answer for this long. */
   healthDbCacheMs: number;
   caps: Caps;
@@ -200,13 +233,15 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     throw new ConfigError([...problems, ...extra]);
   }
   const e = r.data;
+  const vercel = e.VERCEL === "1";
   return {
     databaseUrl: e.DATABASE_URL,
     port: e.PORT,
     webOrigin: e.WEB_ORIGIN,
     ticketSecret: e.TICKET_SECRET,
     ipHmacSecret: e.IP_HMAC_SECRET,
-    trustProxy: e.TRUST_PROXY,
+    // Vercel's edge writes X-Forwarded-For itself (one hop in front of the function); see apps/api/README.md.
+    trustProxy: e.TRUST_PROXY ?? (vercel ? 1 : false),
     mail: {
       transport: e.MAIL_TRANSPORT,
       outDir: e.MAIL_OUT_DIR,
@@ -230,6 +265,10 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     workerMode: e.WORKER_MODE ?? (e.WORKER_IN_SERVER ? "listen" : "inline"),
     workerInServer: e.WORKER_IN_SERVER,
     dbConnectTimeoutMs: e.DB_CONNECT_TIMEOUT_MS,
+    dbPoolMax: e.DB_POOL_MAX ?? (vercel ? 2 : 5),
+    dbIdleTimeoutMs: e.DB_IDLE_TIMEOUT_MS ?? (vercel ? 5_000 : 30_000),
+    rateLimitStore: e.RATE_LIMIT_STORE ?? (vercel ? "postgres" : "memory"),
+    onVercel: vercel,
     healthDbCacheMs: e.HEALTH_DB_CACHE_SECONDS * 1000,
     caps: { ownerNotify: e.CAP_OWNER_24H, visitorAck: e.CAP_ACK_24H },
     retentionMonths: e.RETENTION_MONTHS,

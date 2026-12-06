@@ -28,7 +28,7 @@ export function useTestDatabase(): () => pg.Pool {
   });
   beforeEach(async () => {
     if (!pool) throw new Error("test database not verified");
-    await pool.query("truncate email_outbox, contact_messages, worker_state, site_visitors, site_likes");
+    await pool.query("truncate email_outbox, contact_messages, worker_state, site_visitors, site_likes, rate_limits");
     await pool.query("update site_counts set folded_visitors = 0, folded_likes = 0");
   });
   afterAll(async () => {

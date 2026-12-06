@@ -24,7 +24,7 @@ try {
   throw err;
 }
 
-const pool = createPool(config.databaseUrl, logger, 5, { connectTimeoutMs: config.dbConnectTimeoutMs });
+const pool = createPool(config.databaseUrl, logger, config.dbPoolMax, { connectTimeoutMs: config.dbConnectTimeoutMs, idleTimeoutMs: config.dbIdleTimeoutMs });
 
 const inline = config.workerMode === "inline";
 let worker: Worker | undefined;

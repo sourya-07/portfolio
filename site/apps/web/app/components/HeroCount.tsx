@@ -1,6 +1,6 @@
 import { COUNTER } from "@portfolio/content";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { apiBase } from "../lib/contact/api";
+import { hasApi } from "../lib/contact/api";
 import { counterView, fmtCount, initialCounter } from "../lib/counter";
 import { burst, getCounter, startRoll } from "../lib/counter.client";
 import { useClientLayoutEffect } from "../lib/useClientLayoutEffect";
@@ -11,8 +11,8 @@ import { useClientLayoutEffect } from "../lib/useClientLayoutEffect";
 // number. Both numbers count up once; a like fills the heart, adds one and pops a few job tokens; a second press takes
 // it back. The privacy note it points to is in the footer (#hcNote). With no API address in the build it is not there.
 
-/** The build has an API address (VITE_API_URL; the dev server's own fallback): the same on the server and in the browser. */
-export const HAS_COUNTER = apiBase() !== "";
+/** The build has an API (VITE_API_URL, empty for the same origin; the dev server's own fallback): the same on the server and in the browser. */
+export const HAS_COUNTER = hasApi();
 
 export function HeroCount() {
   return HAS_COUNTER ? <Count /> : null;

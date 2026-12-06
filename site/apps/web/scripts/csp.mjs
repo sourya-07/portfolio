@@ -18,16 +18,22 @@
 //      Cloudflare joins a header set by two matching rules with a comma, hence the detach lines. Rules apply in
 //      file order, so /* comes first. Deploy _headers in the same upload as the HTML.
 //   4. Writes build/headers.json: the same rules as data, for the Phase 10 step (outside build/client, never served).
+//   5. Writes build/vercel-config.json: the same headers for Vercel (scripts/vercel-config.mjs), as Build Output API
+//      routes; site/scripts/vercel-output.mjs puts it into .vercel/output/config.json.
 //
 // connect-src holds the exact origin of VITE_API_URL, read the way Vite reads it (the shell first, then
-// apps/web/.env files for the production mode). With no VITE_API_URL it allows only 'self' and `apiOrigin`
-// is null: fine for a local build, refused by the release check (scripts/release-check.mjs).
+// apps/web/.env files for the production mode). `apiMode` says which of three it is:
+//   cross-origin  VITE_API_URL is an address: connect-src 'self' plus that origin;
+//   same-origin   VITE_API_URL is set but empty (the Vercel build): the API is at /api on the site, connect-src 'self';
+//   none          VITE_API_URL is unset: connect-src 'self', no API (fine for a local build, refused by the release
+//                 check, scripts/release-check.mjs).
 // verify/security.test.ts checks that every inline script of every page has its hash in that page's policy.
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
+import { vercelConfig } from "./vercel-config.mjs";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
 const client = join(web, "build", "client");
@@ -53,12 +59,17 @@ function copyNotFound() {
   copyFileSync(from, join(client, "404.html"));
 }
 
-/** The API's origin from VITE_API_URL, or null when it is unset. Throws on a value that is not a URL. */
-function apiOrigin() {
+/**
+ * The API as the build sees VITE_API_URL: { mode, origin }. origin is the API's own origin (cross-origin), else null.
+ * Throws on a value that is not a URL.
+ */
+export function apiTarget(env = loadEnv("production", web, "VITE_")) {
   // loadEnv gives the shell's VITE_* first, then apps/web/.env, .env.production and their .local files
-  const raw = (loadEnv("production", web, "VITE_").VITE_API_URL ?? "").trim();
-  if (!raw) return null;
-  return new URL(raw).origin;
+  const raw = env.VITE_API_URL;
+  if (raw === undefined) return { mode: "none", origin: null };
+  const v = raw.trim();
+  if (!v) return { mode: "same-origin", origin: null };
+  return { mode: "cross-origin", origin: new URL(v).origin };
 }
 
 /**
@@ -77,7 +88,7 @@ export function servedPaths(file) {
 }
 
 /** One page's policy. */
-function policyFor(hashes, api) {
+export function policyFor(hashes, api) {
   const https = api === null || api.startsWith("https://");
   return [
     ["default-src", "'self'"],
@@ -101,7 +112,7 @@ function policyFor(hashes, api) {
     .join("; ");
 }
 
-const SHARED = {
+export const SHARED = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy":
     "accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), browsing-topics=()",
@@ -114,7 +125,8 @@ const SHARED = {
   "Strict-Transport-Security": "max-age=31536000",
 };
 const CSP = "Content-Security-Policy";
-const IMMUTABLE = "public, max-age=31536000, immutable";
+export const IMMUTABLE = "public, max-age=31536000, immutable";
+export const NO_CACHE = "no-cache";
 
 /** The _headers file for these rules (scripts/release-check.mjs writes it again from build/headers.json to compare). */
 export const headersText = (rules) =>
@@ -127,7 +139,8 @@ export function buildHeaders() {
   const files = readdirSync(client, { recursive: true, encoding: "utf8" })
     .filter((f) => f.endsWith(".html"))
     .sort();
-  const api = apiOrigin();
+  const target = apiTarget();
+  const api = target.origin;
   let scripts = 0;
   const pages = files.map((file) => {
     const bodies = inlineScripts(readFileSync(join(client, file), "utf8"));
@@ -138,7 +151,7 @@ export function buildHeaders() {
   const notFound = pages.find((p) => p.file === "404.html");
   // each rule: { path, detach: [header names removed from earlier rules], headers: { name: value } }
   const rules = [
-    { path: "/*", detach: [], headers: { ...SHARED, "Cache-Control": "no-cache", [CSP]: notFound.csp } },
+    { path: "/*", detach: [], headers: { ...SHARED, "Cache-Control": NO_CACHE, [CSP]: notFound.csp } },
     ...[...new Map(pages.flatMap((p) => p.paths.map((path) => [path, { path, detach: [CSP], headers: { [CSP]: p.csp } }]))).values()],
     { path: "/assets/*", detach: ["Cache-Control"], headers: { "Cache-Control": IMMUTABLE } },
     { path: "/fonts/*", detach: ["Cache-Control"], headers: { "Cache-Control": IMMUTABLE } },
@@ -147,7 +160,9 @@ export function buildHeaders() {
   const long = text.split("\n").find((l) => l.length > MAX_LINE);
   if (long) throw new Error(`csp: a _headers line is ${long.length} characters, over Cloudflare's ${MAX_LINE}: ${long.slice(0, 80)}…`);
   if (rules.length > 100) throw new Error(`csp: ${rules.length} _headers rules, over Cloudflare's 100`);
-  return { text, rules, pages, scripts, apiOrigin: api };
+  const allHashes = [...new Set(pages.flatMap((p) => p.hashes))].sort();
+  const vercel = vercelConfig({ pages, shared: SHARED, immutable: IMMUTABLE, noCache: NO_CACHE, unionCsp: policyFor(allHashes, api) });
+  return { text, rules, pages, scripts, apiOrigin: api, apiMode: target.mode, vercel };
 }
 
 function main() {
@@ -161,6 +176,7 @@ function main() {
       {
         note: "Generated by apps/web/scripts/csp.mjs from build/client/**/*.html. Regenerate with every build; deploy with the HTML.",
         apiOrigin: out.apiOrigin,
+        apiMode: out.apiMode,
         pages: out.pages,
         rules: out.rules,
       },
@@ -168,12 +184,14 @@ function main() {
       2,
     ) + "\n",
   );
+  writeFileSync(join(web, "build", "vercel-config.json"), JSON.stringify(out.vercel.config, null, 2) + "\n");
   const hashes = new Set(out.pages.flatMap((p) => p.hashes)).size;
   const longest = Math.max(...out.text.split("\n").map((l) => l.length));
   console.info(
     `csp: ${hashes} script hashes from ${out.scripts} inline scripts in ${out.pages.length} HTML files (404.html copied); ` +
-      `${out.rules.length} rules, longest line ${longest}/${MAX_LINE}; connect-src API ${out.apiOrigin ?? "(none: VITE_API_URL unset)"}; ` +
-      `wrote ${relative(web, join(client, "_headers"))} and ${relative(web, json)}`,
+      `${out.rules.length} rules, longest line ${longest}/${MAX_LINE}; connect-src API ${out.apiOrigin ?? (out.apiMode === "same-origin" ? "(same origin: /api)" : "(none: VITE_API_URL unset)")}; ` +
+      `Vercel: ${out.vercel.routeCount} routes, ${out.vercel.mode} CSP; ` +
+      `wrote ${relative(web, join(client, "_headers"))}, ${relative(web, json)} and build/vercel-config.json`,
   );
 }
 

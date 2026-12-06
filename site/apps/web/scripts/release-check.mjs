@@ -1,9 +1,11 @@
 // Phase 9c F11: the release check. Run it on the build that will be deployed, after `npm run build -w @portfolio/web`
 // (which also writes build/headers.json): `npm run release-check -w @portfolio/web`. It fails (never skips) when:
 //   - VITE_PROBE is set, or the debug probe (window.__stage, the avatar probe) is in any built chunk;
-//   - the build has no API address: VITE_API_URL was unset when the headers were made (apiOrigin null), is not
-//     https://, or its origin is not in any built chunk (the bundle was built without it, so the form would post
-//     the visitor's message to the static host itself);
+//   - the build has no API: VITE_API_URL was unset when the headers were made (apiMode "none"); or it is an address
+//     that is not https://, or whose origin is not in any built chunk (the bundle was built without it, so the form
+//     would post the visitor's message to the static host itself). An empty VITE_API_URL (apiMode "same-origin", the
+//     Vercel build) is accepted only with the Vercel routes generated (build/vercel-config.json sends /api to the
+//     function), because only that host serves the API on the site's own origin;
 //   - a chunk still names the dev API (localhost:5181);
 //   - the generated _headers file is missing or its rules differ from build/headers.json, or 404.html is missing.
 // verify/security.test.ts checks the CSP hashes, links and attributes on every build; this adds the release-only rules.
@@ -34,7 +36,11 @@ if (!existsSync(jsonPath) || !existsSync(headersPath)) {
 } else {
   const meta = JSON.parse(readFileSync(jsonPath, "utf8"));
   const api = meta.apiOrigin;
-  if (!api) problems.push("VITE_API_URL was not set for this build: the form would post to the static host");
+  if (meta.apiMode === "same-origin") {
+    const vercel = join(web, "build", "vercel-config.json");
+    const routes = existsSync(vercel) ? JSON.parse(readFileSync(vercel, "utf8")).routes : [];
+    if (!routes.some((r) => r.src === "^/api(?:/.*)?$")) problems.push("same-origin API (empty VITE_API_URL) but build/vercel-config.json has no /api route: rebuild");
+  } else if (!api) problems.push("VITE_API_URL was not set for this build: the form would post to the static host");
   else if (!api.startsWith("https://")) problems.push(`VITE_API_URL must be https:// (got ${api})`);
   else if (!code.some(([, src]) => src.includes(api))) problems.push(`no built chunk contains the API origin ${api}: rebuild with VITE_API_URL set`);
   // every rule, not only the CSP lines: the shared headers, the cache rules and the paths must match too
@@ -48,4 +54,4 @@ if (problems.length) {
   console.error(`release check FAILED:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
   process.exit(1);
 }
-console.info("release check passed: no probe, an https API address in the bundle and in connect-src, headers generated");
+console.info("release check passed: no probe, the API (an https address in the bundle and in connect-src, or /api on the same origin), headers generated");

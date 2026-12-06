@@ -1,0 +1,18 @@
+# What `vercel deploy` must not upload (Vercel builds from the sources and installs its own node_modules).
+# Secrets first: no .env file ever leaves this Mac.
+**/.env
+**/.env.*
+!.env.example
+node_modules
+**/node_modules
+.vercel
+.e2e
+**/build
+**/dist
+**/.react-router
+**/mail-out
+**/coverage
+**/test-results
+*.log
+# database dumps (visitor data): never upload or commit
+/backup*.sql

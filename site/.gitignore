@@ -10,3 +10,6 @@ coverage
 test-results
 mail-out
 .e2e/
+.vercel
+# database dumps (visitor data): never upload or commit
+/backup*.sql

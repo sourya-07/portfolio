@@ -18,6 +18,7 @@
     "lint": "eslint . --max-warnings=0",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build -w @portfolio/shared && npm run build -w @portfolio/web && npm run build -w @portfolio/api",
+    "build:vercel": "VITE_API_URL= npm run build && node scripts/vercel-output.mjs",
     "ci": "npm run typecheck && npm run lint && npm run test && npm run build && npm run smoke -w @portfolio/api && npm run verify -w @portfolio/web"
   },
   "devDependencies": {

@@ -169,4 +169,43 @@ describe("config", () => {
     expect(bad.join()).not.toContain(key);
     expect(parseConfig({ ...minimal, NODE_ENV: "production", MAIL_TRANSPORT: "resend", RESEND_API_KEY: key }).mail.transport).toBe("resend");
   });
+
+  it("off Vercel: memory rate limits, a pool of 5 with a 30 s idle timeout, TRUST_PROXY off", () => {
+    const c = parseConfig(minimal);
+    expect(c.onVercel).toBe(false);
+    expect(c.rateLimitStore).toBe("memory");
+    expect(c.dbPoolMax).toBe(5);
+    expect(c.dbIdleTimeoutMs).toBe(30_000);
+    expect(c.trustProxy).toBe(false);
+    expect(parseConfig({ ...minimal, RATE_LIMIT_STORE: "postgres", DB_POOL_MAX: "3", DB_IDLE_TIMEOUT_MS: "8000" })).toMatchObject({
+      rateLimitStore: "postgres",
+      dbPoolMax: 3,
+      dbIdleTimeoutMs: 8000,
+    });
+    expect(problemsOf({ ...minimal, RATE_LIMIT_STORE: "redis" }).join()).toContain("RATE_LIMIT_STORE");
+    expect(problemsOf({ ...minimal, DB_POOL_MAX: "0" }).join()).toContain("DB_POOL_MAX");
+    expect(problemsOf({ ...minimal, DB_POOL_MAX: "21" }).join()).toContain("DB_POOL_MAX");
+  });
+
+  it("on Vercel (VERCEL=1): postgres rate limits, a pool of 2 with a 5 s idle timeout, TRUST_PROXY 1; each can be set", () => {
+    const vercel = { ...minimal, VERCEL: "1", MAIL_TRANSPORT: "resend", RESEND_API_KEY: "re_x" };
+    const c = parseConfig(vercel);
+    expect(c.onVercel).toBe(true);
+    expect(c.rateLimitStore).toBe("postgres");
+    expect(c.dbPoolMax).toBe(2);
+    expect(c.dbIdleTimeoutMs).toBe(5_000);
+    expect(c.trustProxy).toBe(1);
+    expect(c.workerMode).toBe("inline");
+    expect(parseConfig({ ...vercel, TRUST_PROXY: "false", DB_POOL_MAX: "1" })).toMatchObject({ trustProxy: false, dbPoolMax: 1 });
+  });
+
+  it("on Vercel: json mail, the listen worker and memory rate limits are refused", () => {
+    const vercel = { ...minimal, VERCEL: "1" };
+    expect(problemsOf(vercel).join()).toContain("MAIL_TRANSPORT");
+    const ok = { ...vercel, MAIL_TRANSPORT: "resend", RESEND_API_KEY: "re_x" };
+    expect(problemsOf({ ...ok, WORKER_MODE: "listen" }).join()).toContain("WORKER_MODE");
+    expect(problemsOf({ ...ok, WORKER_IN_SERVER: "true" }).join()).toContain("WORKER_IN_SERVER");
+    expect(problemsOf({ ...ok, RATE_LIMIT_STORE: "memory" }).join()).toContain("RATE_LIMIT_STORE");
+    expect(problemsOf(ok)).toEqual([]);
+  });
 });

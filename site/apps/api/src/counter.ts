@@ -4,7 +4,6 @@
 // (site_counts), so they never drop.
 import type { LikeState, SiteStats } from "@portfolio/shared";
 import express, { type Request, type RequestHandler } from "express";
-import { rateLimit } from "express-rate-limit";
 import type pg from "pg";
 import type { Config } from "./config.ts";
 import { clientIp, counterHmac, isBotUserAgent } from "./security.ts";
@@ -15,8 +14,8 @@ export const COUNTER_BODY_LIMIT_BYTES = 16;
 export type CounterDeps = {
   config: Config;
   pool: pg.Pool;
-  /** The shared 429 answer. */
-  rateLimited: RequestHandler;
+  /** Makes a per-address limiter with the shared 429 answer (rate-limit.ts): bucket name, window, limit. */
+  limiter: (bucket: string, windowMs: number, limit: number) => RequestHandler;
   /** Sets Cache-Control: no-store. */
   noStore: RequestHandler;
 };
@@ -43,22 +42,22 @@ async function readLikeState(pool: pg.Pool, hmac: string): Promise<LikeState> {
 }
 
 export function counterRoutes(deps: CounterDeps): express.Router {
-  const { config, pool, rateLimited, noStore } = deps;
+  const { config, pool, limiter, noStore } = deps;
   const router = express.Router();
 
-  const hourly = (limit: number) =>
-    rateLimit({ windowMs: 60 * 60 * 1000, limit, standardHeaders: "draft-8", legacyHeaders: false, handler: rateLimited });
-  const visitLimiter = hourly(config.limits.visitPerHour);
+  const hour = 60 * 60 * 1000;
+  const visitLimiter = limiter("visit", hour, config.limits.visitPerHour);
   // Like and unlike share one budget: pressing the heart back and forth is one kind of request.
-  const likeLimiter = hourly(config.limits.likePerHour);
-  const statsLimiter = hourly(config.limits.statsPerHour);
+  const likeLimiter = limiter("like", hour, config.limits.likePerHour);
+  const statsLimiter = limiter("stats", hour, config.limits.statsPerHour);
 
   // Reads (and discards) at most a few bytes, so an oversized body is a 413 from the error handler. The
   // limiter runs first, so oversized requests count toward the limit too.
   const noBody = express.raw({ type: () => true, limit: COUNTER_BODY_LIMIT_BYTES });
   const hmacOf = (req: Request) => counterHmac(config.ipHmacSecret, clientIp(req));
-  // The browser always sends Origin on a cross-origin POST, PUT or DELETE (the site and the API are on
-  // different origins), also for a no-cors fetch or sendBeacon. Writes from anywhere else do not count.
+  // The browser always sends Origin on a POST, PUT or DELETE, cross-origin (the site and the API on two origins)
+  // and same-origin alike (the API at /api on the site's own origin, as on Vercel), also for a no-cors fetch or
+  // sendBeacon. Writes from anywhere else do not count.
   const fromWeb = (req: Request) => req.get("origin") === config.webOrigin;
   const forbidden = (res: express.Response) => {
     res.status(403).json({ error: "forbidden_origin" });

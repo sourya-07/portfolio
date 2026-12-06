@@ -1,12 +1,12 @@
 import { CONTACT_TICKET_EXPIRED_MESSAGE, isTrapEmpty, parseContactForm, type ContactStage } from "@portfolio/shared";
 import express, { type ErrorRequestHandler, type RequestHandler } from "express";
-import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import type pg from "pg";
 import type { Config } from "./config.ts";
 import { counterRoutes } from "./counter.ts";
 import { withTransaction } from "./db/pool.ts";
 import { isSendingPaused } from "./health-state.ts";
+import { limiterFactory } from "./rate-limit.ts";
 import { capUsedSql } from "./worker/claim.ts";
 import type { Worker } from "./worker/loop.ts";
 import { errorFields, type Logger } from "./logger.ts";
@@ -22,6 +22,7 @@ import {
   STATUS_TOKEN_TTL_MINUTES,
   UUID_RE,
 } from "./security.ts";
+import { afterResponse, requestWaitUntil } from "./wait-until.ts";
 
 export type AppDeps = {
   config: Config;
@@ -32,10 +33,15 @@ export type AppDeps = {
   /**
    * WORKER_MODE=inline: the in-process sender. kick() runs after a message is committed (the mail goes at
    * once, after the 202); nudge() after other requests, so due retries go without a timer. Without it the
-   * route sends NOTIFY for a worker loop (WORKER_MODE=listen).
+   * route sends NOTIFY for a worker loop (WORKER_MODE=listen). On Vercel both run under the request's
+   * waitUntil (wait-until.ts), so the function stays alive until the send is over; elsewhere they just run on.
    */
   sender?: Pick<Worker, "kick" | "nudge">;
 };
+
+/** The after-response work of one request (set by the middleware in createApp when there is a sender). */
+type After = ReturnType<typeof afterResponse>;
+const afterOf = (res: express.Response): After => res.locals.after as After;
 
 const STATUS_TOKEN_MAX = 200;
 /** Compared against when the id is unknown, so a miss costs the same hash-and-compare as a hit. */
@@ -134,10 +140,14 @@ export function createApp(deps: AppDeps): express.Express {
   const sender = deps.sender;
   if (sender) {
     app.use((req, res, next) => {
+      // Read while the request is in flight: on Vercel this is the request's own waitUntil.
+      const after = afterResponse(requestWaitUntil());
+      res.locals.after = after;
+      res.once("close", () => after.closed());
       // Matched like Express matches the route: any case, with or without a trailing slash.
       if (req.method !== "OPTIONS" && req.path.replace(/\/+$/, "").toLowerCase() !== "/api/health") {
         res.on("finish", () => {
-          void sender.nudge();
+          after.add(sender.nudge());
         });
       }
       next();
@@ -171,20 +181,10 @@ export function createApp(deps: AppDeps): express.Express {
   const rateLimited: RequestHandler = (_req, res) => {
     res.status(429).json({ error: "rate_limited" });
   };
-  const contactLimiter = rateLimit({
-    windowMs: 60 * 60 * 1000,
-    limit: config.limits.contactPerHour,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    handler: rateLimited,
-  });
-  const statusLimiter = rateLimit({
-    windowMs: 60 * 1000,
-    limit: config.limits.statusPerMinute,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    handler: rateLimited,
-  });
+  // In this process's memory, or in Postgres shared by every instance (RATE_LIMIT_STORE; rate-limit.ts).
+  const limiter = limiterFactory({ store: config.rateLimitStore, pool, secret: config.ipHmacSecret, rateLimited });
+  const contactLimiter = limiter("contact", 60 * 60 * 1000, config.limits.contactPerHour);
+  const statusLimiter = limiter("status", 60 * 1000, config.limits.statusPerMinute);
   const noStore: RequestHandler = (_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
@@ -242,7 +242,7 @@ export function createApp(deps: AppDeps): express.Express {
     // After the commit (and the answer: the tracker shows each true stage as it happens).
     if (sender) {
       // Inline: send now, in this process. If it fails, the row waits its backoff and a later request retries it.
-      void sender.kick();
+      afterOf(res).add(sender.kick());
       return;
     }
     // A worker loop: wake it. If the notify is lost, its 30-second timer still finds the row.
@@ -328,7 +328,7 @@ export function createApp(deps: AppDeps): express.Express {
     res.json({ status });
   });
 
-  app.use(counterRoutes({ config, pool, rateLimited, noStore }));
+  app.use(counterRoutes({ config, pool, limiter, noStore }));
 
   app.use((_req, res) => {
     notFound(res);

@@ -7,13 +7,13 @@ const db = useTestDatabase();
 describe("migrations", () => {
   it("are numbered files read in order", () => {
     const files = readMigrations();
-    expect(files.map((f) => f.name)).toEqual(["001_init.sql", "002_outbox_dead_at.sql", "003_worker_state.sql", "004_drop_user_agent.sql", "005_site_counter.sql"]);
+    expect(files.map((f) => f.name)).toEqual(["001_init.sql", "002_outbox_dead_at.sql", "003_worker_state.sql", "004_drop_user_agent.sql", "005_site_counter.sql", "006_rate_limits.sql"]);
   });
 
   it("are recorded once and a second run applies nothing", async () => {
     expect(await migrate(db())).toEqual([]);
     const { rows } = await db().query<{ version: string }>("select version from schema_migrations order by version");
-    expect(rows.map((r) => r.version)).toEqual(["001", "002", "003", "004", "005"]);
+    expect(rows.map((r) => r.version)).toEqual(["001", "002", "003", "004", "005", "006"]);
   });
 
   it("create the two tables of section 5.2 with their indexes", async () => {
@@ -70,6 +70,16 @@ describe("migrations", () => {
     expect(rows).toEqual([{ id: true, folded_visitors: 0, folded_likes: 0 }]);
     await expect(db().query("insert into site_counts (id) values (false)")).rejects.toThrow();
     await expect(db().query("insert into site_counts (id) values (true)")).rejects.toThrow();
+  });
+
+  it("006 adds rate_limits: one row per bucket and caller (an HMAC), hits never negative", async () => {
+    const { rows: cols } = await db().query<{ column_name: string }>(
+      "select column_name from information_schema.columns where table_schema = 'public' and table_name = 'rate_limits' order by ordinal_position",
+    );
+    expect(cols.map((c) => c.column_name)).toEqual(["bucket", "ip_hmac", "hits", "reset_at"]);
+    await db().query("insert into rate_limits values ('b', 'h', 1, now())");
+    await expect(db().query("insert into rate_limits values ('b', 'h', 1, now())")).rejects.toThrow();
+    await expect(db().query("insert into rate_limits values ('b', 'g', -1, now())")).rejects.toThrow();
   });
 
   it("stop when an applied file has changed", async () => {

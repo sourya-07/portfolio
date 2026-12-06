@@ -31,13 +31,25 @@ export const TICKET_TIMEOUT_MS = apiWakeMs();
 export const POLL_TIMEOUT_MS = 4000;
 
 /**
- * The API's base address from VITE_API_URL at build time. Only the dev server falls back to the local API;
- * a production build without VITE_API_URL has no address (every request fails and the form offers the
- * mailto link), so it never calls a visitor's own localhost.
+ * The API's base address from VITE_API_URL at build time:
+ * - an address (`https://api.example.com`): the API on its own origin (cross-origin, CORS);
+ * - set but empty (`VITE_API_URL=`, as the Vercel build sets it): the API at /api on the site's own origin, so the
+ *   base is "" and every request goes to a relative `/api/...` path;
+ * - unset: only the dev server falls back to the local API. A production build without it has no API (hasApi() is
+ *   false: the counter is left out, and the form's requests fail so it offers the mailto link), so it never calls
+ *   a visitor's own localhost.
  */
-export function apiBase(): string {
-  const v = (import.meta.env.VITE_API_URL as string | undefined) || (import.meta.env.DEV ? "http://localhost:5181" : "");
-  return v.replace(/\/+$/, "");
+export function apiBase(raw: unknown = import.meta.env.VITE_API_URL, dev: boolean = import.meta.env.DEV): string {
+  const v = typeof raw === "string" ? raw.trim() : undefined;
+  return (v || (v === undefined && dev ? DEV_API : "")).replace(/\/+$/, "");
+}
+
+/** The dev server's local API. Folded to "" in a production build, so that address never ships. */
+const DEV_API = import.meta.env.DEV ? "http://localhost:5181" : "";
+
+/** The build talks to an API: an address, the same origin (VITE_API_URL set but empty), or the dev server's local one. */
+export function hasApi(raw: unknown = import.meta.env.VITE_API_URL, dev: boolean = import.meta.env.DEV): boolean {
+  return apiBase(raw, dev) !== "" || (typeof raw === "string" && raw.trim() === "");
 }
 
 export interface ApiOptions {

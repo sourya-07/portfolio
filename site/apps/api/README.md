@@ -22,6 +22,22 @@ from `site/` with `-w @portfolio/api`, or from this folder without it.
 | --- | --- | --- |
 | API server on `PORT` (5181) | `npm run dev` | `npm run start` |
 | Email worker (`WORKER_MODE=listen` only) | `npm run worker` | `npm run start:worker` |
+| Vercel function bundle | | `dist/vercel/` (part of `npm run build`; `npm run bundle:vercel` alone) |
+
+**As a Vercel function (`src/vercel.ts`, the live $0 setup).** The whole Express app is one function; the site
+routes `/api` and `/api/*` to it on its own origin (`site/deploy/README.md`). `scripts/bundle-vercel.mjs` bundles it
+with esbuild into `dist/vercel/index.mjs` (one ES module, about 1 MB, no `node_modules`; nodemailer is a split-off
+chunk loaded only for SMTP or json mail). For a fast cold start nothing runs at import: the configuration (from the
+environment only, never a `.env` file), the pool and the app are made on the first request and reused by every later
+request on the same instance. There is no `listen`, no worker loop and no timer: mail goes inline, and the work after
+the response (the send after `POST /api/contact`, the retry nudge after other requests) runs under the request's
+`waitUntil`, read from Vercel's request context the way `@vercel/functions` does (`src/wait-until.ts`; one promise is
+handed over while the request is in flight and settles when the response has closed and the work is done). Off
+Vercel that work just runs on in the process. A bad configuration is logged once (names only) and every request
+answers `500 { error: "internal" }`. Vercel sets `VERCEL=1`, which changes these defaults: `RATE_LIMIT_STORE=postgres`,
+`DB_POOL_MAX=2`, `DB_IDLE_TIMEOUT_MS=5000`, `TRUST_PROXY=1`; it refuses `MAIL_TRANSPORT=json`, `WORKER_MODE=listen`,
+`WORKER_IN_SERVER=true` and `RATE_LIMIT_STORE=memory`. `scripts/smoke.mjs` imports the bundle, times the import and
+answers one request through it.
 
 **Two ways to send (`WORKER_MODE`):**
 
@@ -44,8 +60,11 @@ migrate script first wait for `select 1` (4 tries, 1, 2, 4 s apart), and `/api/h
 (`degraded` while the database has not answered; the late answer fills its cache). A Neon string works as it
 comes (`sslmode=require`, which pg checks like `verify-full`). pg itself ignores `channel_binding=require` in a URL;
 `createPool` reads it and sets pg's `enableChannelBinding` option, so channel binding is used when the URL asks for it.
-Use Neon's **direct** host, not `-pooler`: the pooler is transaction mode, which has no session settings (the pool
-sets `statement_timeout` at connect) and cannot LISTEN.
+On a long-lived host (Render, Fly) use Neon's **direct** host. On Vercel use the **pooled** host (`-pooler`): many
+short-lived instances then share Neon's PgBouncer instead of each holding connections. The pooler is transaction
+mode: it cannot LISTEN (inline mode never does) and refuses session settings sent at connect, so for a `-pooler`
+host the pool leaves out `statement_timeout` (set it on the role instead, `docs/GOING-LIVE.md`); the client-side
+7 s `query_timeout` stays. Migrations take a session lock, so they always run with the direct host.
 
 **Where dev mail goes:** with `MAIL_TRANSPORT=json` (the default) nothing leaves the machine. Every
 mail is written to `MAIL_OUT_DIR` (default `mail-out`, relative to `apps/api`, ignored by git) as
@@ -75,7 +94,8 @@ The same steps run in both modes; only what starts them differs.
     becomes `sweep:stuck`. With `VISITOR_ACK=false`, pending `visitor_ack` rows become `cancelled`.
   - **Retention:** once a day (the last run is kept in the `worker_state` table), messages older than
     `RETENTION_MONTHS` are deleted, with their outbox rows, and visitor and like rows older than that
-    are folded into the totals (see "Visitor count and likes" below), all in one transaction.
+    are folded into the totals (see "Visitor count and likes" below), and rate-limit rows whose window is
+    over are deleted, all in one transaction.
 - **Caps:** a row is claimed only while its kind is under its cap: mails of that kind sent in the last
   24 hours (rolling) plus any being sent right now. A row held by the cap is not claimed and keeps its
   attempts; it goes as soon as the window frees.
@@ -153,9 +173,10 @@ row holding the folded totals. Counts are plain `count(*)` over the primary keys
 - **`POST /api/visit`** counts the caller once ever (`insert ... on conflict do nothing`) and always
   answers `204`. The web calls it once per page load.
 - **Origin check:** a visit counts only when `Origin` equals `WEB_ORIGIN` (otherwise still `204`, not
-  counted); `PUT` and `DELETE /api/like` without it are `403 { error: "forbidden_origin" }`. The site
-  and the API are on different origins, so the browser always sends `Origin` on these requests (also
-  for `sendBeacon` and a `no-cors` fetch); another site's page sends its own origin and is not counted.
+  counted); `PUT` and `DELETE /api/like` without it are `403 { error: "forbidden_origin" }`. The browser
+  always sends `Origin` on a `POST`, `PUT` or `DELETE`, whether the API is on another origin or at `/api` on
+  the site's own (Vercel), also for `sendBeacon` and a `no-cors` fetch; another site's page sends its own
+  origin and is not counted. On Vercel only the production address is `WEB_ORIGIN`: preview addresses are not counted.
   `GET /api/stats` is a read and needs none.
 - **Bot filter:** the visit is not counted (still `204`, so a bot learns nothing) when the User-Agent
   is missing, blank, or matches (any case) one of the tokens in `BOT_TOKENS` (`src/security.ts`):
@@ -180,7 +201,16 @@ row holding the folded totals. Counts are plain `count(*)` over the primary keys
 - **Limits** per address per hour, each route its own limiter, separate from the contact one: visit 30
   (`VISIT_LIMIT_PER_HOUR`), like and unlike together 30 (`LIKE_LIMIT_PER_HOUR`), stats 120
   (`STATS_LIMIT_PER_HOUR`). Over the limit: `429 { error: "rate_limited" }`. Bot visits count toward the
-  limit too. In memory, like the contact limiter (correct for one process).
+  limit too. Counted where the contact limiter counts (`RATE_LIMIT_STORE`, below).
+
+**Where the limits are counted (`RATE_LIMIT_STORE`, `src/rate-limit.ts`).** Every limiter (contact, status, visit,
+like, stats) uses one of two stores, with the same limits, the same `429` body and the same `RateLimit` headers:
+`memory` (express-rate-limit's memory store; right for one long-lived process; the default off Vercel) or
+`postgres` (the default on Vercel, where each instance has its own memory). The postgres store keeps one row per
+limiter and caller in `rate_limits` (migration 006), with a fixed window that starts at the caller's first request,
+exactly like the memory store; one upsert per limited request. The caller is stored only as
+`HMAC(IP_HMAC_SECRET, key)`, the contact form's `ip_hmac` (the key is express-rate-limit's: the address, IPv6 cut to
+its /56), never the address. Rows whose window is over are deleted by the daily retention sweep.
 - **No body:** these routes take none; a body over 16 bytes is `413 { error: "payload_too_large" }`.
 - **CORS:** the one `WEB_ORIGIN`, no credentials; the preflight for `/api/like` allows `PUT, DELETE`,
   every other path `GET, POST`.
@@ -194,7 +224,9 @@ row holding the folded totals. Counts are plain `count(*)` over the primary keys
     unliked; pressing it adds a new like).
 
 **Deploy note:** behind a proxy or load balancer, `TRUST_PROXY` must be set for the host (a hop count
-or an address list). With it off, every request has the proxy's address: the counter sticks at 1 and
+or an address list). On Vercel it defaults to `1`: Vercel's edge sets `X-Forwarded-For` to the visitor's address
+itself (it does not pass on a value the client sent), and Express takes the right-most hop. Not yet checked on a real
+deploy (`docs/GOING-LIVE.md`, TRUST_PROXY check). With it off, every request has the proxy's address: the counter sticks at 1 and
 every visitor shares one rate limit. The server logs a warning once when a request arrives with
 `X-Forwarded-For` while `TRUST_PROXY` is off.
 
@@ -216,7 +248,7 @@ every visitor shares one rate limit. The server logs a warning once when a reque
 | `VISIT_LIMIT_PER_HOUR` | `30` | `POST /api/visit` per address per hour |
 | `LIKE_LIMIT_PER_HOUR` | `30` | `PUT` and `DELETE /api/like` together, per address per hour |
 | `STATS_LIMIT_PER_HOUR` | `120` | `GET /api/stats` per address per hour |
-| `TRUST_PROXY` | `false` | Express `trust proxy`: `false`, a hop count (e.g. `1`), or an address list (e.g. `loopback`); set for the host. `true` is refused: Express would take the left-most `X-Forwarded-For`, which the client writes. Must be set behind a proxy, or the visitor counter sticks at 1 |
+| `TRUST_PROXY` | `false` (`1` on Vercel) | Express `trust proxy`: `false`, a hop count (e.g. `1`), or an address list (e.g. `loopback`); set for the host. `true` is refused: Express would take the left-most `X-Forwarded-For`, which the client writes. Must be set behind a proxy, or the visitor counter sticks at 1 |
 | `MAIL_TRANSPORT` | `json` | `json` (files, nothing leaves the machine), `smtp`, or `resend` (HTTPS API). With `NODE_ENV=production` it has no default: it must be set, or the start fails |
 | `MAIL_OUT_DIR` | `mail-out` | Folder for json mail files (relative paths are under `apps/api`) |
 | `OWNER_EMAIL` | required | Where `owner_notify` goes |
@@ -225,6 +257,10 @@ every visitor shares one rate limit. The server logs a warning once when a reque
 | `WORKER_MODE` | `inline` | `inline`: the server sends after storing and retries on start and later requests (no LISTEN, no timer). `listen`: the worker loop. Unset with `WORKER_IN_SERVER=true` means `listen` |
 | `WORKER_IN_SERVER` | `false` | `listen` only: run the worker loop inside the server process (refused with `WORKER_MODE=inline`) |
 | `DB_CONNECT_TIMEOUT_MS` | `10000` | Wait for a new database connection (1000 to 60000); a cold database needs a few seconds |
+| `DB_POOL_MAX` | `5` (`2` on Vercel) | Database connections per process (1 to 20) |
+| `DB_IDLE_TIMEOUT_MS` | `30000` (`5000` on Vercel) | An unused connection is closed after this long (1000 to 600000) |
+| `RATE_LIMIT_STORE` | `memory` (`postgres` on Vercel) | Where the rate-limit counters live: `memory` (this process) or `postgres` (the `rate_limits` table, shared by every instance). `memory` is refused on Vercel |
+| `VERCEL` | set by Vercel | `1` on Vercel: changes the defaults above and refuses what cannot work in a function (json mail, the listen worker, memory rate limits) |
 | `HEALTH_DB_CACHE_SECONDS` | `5` | How long `/api/health` reuses its database answer (1 to 86400) |
 | `CAP_OWNER_24H` | `50` | `owner_notify` mails per rolling 24 hours (at least 1) |
 | `CAP_ACK_24H` | `20` | `visitor_ack` mails per rolling 24 hours (0 holds them all) |
