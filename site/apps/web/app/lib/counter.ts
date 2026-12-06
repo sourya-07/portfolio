@@ -22,7 +22,7 @@ export type CounterEvent =
   | { type: "stats"; stats: SiteStats }
   | { type: "press" }
   | { type: "sent" }
-  | { type: "liked"; state: LikeState }
+  | { type: "liked"; state: LikeState; asked?: boolean }
   | { type: "failed" };
 
 export const initialCounter: CounterState = { server: null, want: null, busy: false };
@@ -56,6 +56,9 @@ export function reduceCounter(s: CounterState, e: CounterEvent): CounterState {
     case "liked": {
       if (!s.server) return { ...s, busy: false };
       const server = { ...s.server, likes: e.state.likes, liked: e.state.liked };
+      // the server answered but did not do what was asked (it ignored the press): accept its answer, never ask again
+      // for the same thing, or the counter would repeat the request until the rate limit stops it
+      if (e.asked !== undefined && e.state.liked !== e.asked && s.want === e.asked) return { server, busy: false, want: null };
       return { server, busy: false, want: s.want === e.state.liked ? null : s.want };
     }
     case "failed":
@@ -117,7 +120,7 @@ export function createCounter(api: CounterApi): Counter {
     void api.like(want).then(
       (r) => {
         if (r) likeSeq++;
-        set(r ? { type: "liked", state: r } : { type: "failed" });
+        set(r ? { type: "liked", state: r, asked: want } : { type: "failed" });
       },
       () => set({ type: "failed" }),
     );

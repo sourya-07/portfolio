@@ -190,4 +190,15 @@ describe("createCounter", () => {
     await Promise.resolve();
     expect(counterView(c.get())).toEqual({ visitors: 1284, likes: 312, liked: false });
   });
+
+  it("asks only once when the server ignores a like (answers liked: false): no request loop", async () => {
+    const like = vi.fn(() => Promise.resolve({ likes: 312, liked: false }));
+    const api: CounterApi = { visit: vi.fn(() => Promise.resolve()), stats: vi.fn(() => Promise.resolve(STATS)), like };
+    const c = createCounter(api);
+    await c.load();
+    c.press();
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(like).toHaveBeenCalledTimes(1);
+    expect(counterView(c.get())).toEqual({ visitors: 1284, likes: 312, liked: false });
+  });
 });
