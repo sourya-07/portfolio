@@ -77,23 +77,21 @@ export function counterRoutes(deps: CounterDeps): express.Router {
     res.json(await readStats(pool, hmacOf(req)));
   });
 
-  // Like (idempotent). 403 without the web's Origin. Only a caller already counted as a visitor may like: 409 otherwise, so a script
-  // cannot like without first looking like a page view. One statement checks and inserts.
+  // Like (idempotent). 403 without the web's Origin; bots are ignored like on /api/visit. A like also counts the caller as a
+  // visitor: the page's visit call and the like can reach us from two different addresses (phones switch networks, IPv6
+  // privacy addresses rotate), and refusing those likes lost real ones. One statement records both.
   router.put("/api/like", noStore, likeLimiter, noBody, async (req, res) => {
     if (!fromWeb(req)) {
       forbidden(res);
       return;
     }
     const hmac = hmacOf(req);
-    const { rows } = await pool.query<{ visitor: boolean }>(
-      `with v as (select exists (select 1 from site_visitors where ip_hmac = $1) as visitor),
-            liked as (insert into site_likes (ip_hmac) select $1 from v where v.visitor on conflict do nothing)
-       select visitor from v`,
-      [hmac],
-    );
-    if (!rows[0]?.visitor) {
-      res.status(409).json({ error: "visit_first" });
-      return;
+    if (!isBotUserAgent(req.get("user-agent"))) {
+      await pool.query(
+        `with v as (insert into site_visitors (ip_hmac) values ($1) on conflict do nothing)
+         insert into site_likes (ip_hmac) values ($1) on conflict do nothing`,
+        [hmac],
+      );
     }
     res.json(await readLikeState(pool, hmac));
   });

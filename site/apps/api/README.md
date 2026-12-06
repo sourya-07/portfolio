@@ -137,7 +137,7 @@ how many were left; requeue one by id only if you are sure it never arrived. Aft
 | `GET /api/health` | `{ status: "ok" \| "degraded" }`, within 3 s |
 | `POST /api/visit` | `204`, always (also for a bot or another origin, which are not counted); `413` body over 16 bytes; `429` over `VISIT_LIMIT_PER_HOUR` |
 | `GET /api/stats` | `{ visitors, likes, liked }`, `no-store`; `429` over `STATS_LIMIT_PER_HOUR` |
-| `PUT /api/like` | `{ likes, liked }` (idempotent); `403 { error: "forbidden_origin" }` without `Origin: WEB_ORIGIN`; `409 { error: "visit_first" }` if this address never visited; `413`; `429` |
+| `PUT /api/like` | `{ likes, liked }` (idempotent); `403 { error: "forbidden_origin" }` without `Origin: WEB_ORIGIN`; `413`; `429` |
 | `DELETE /api/like` | `{ likes, liked }` (idempotent); `403` without `Origin: WEB_ORIGIN`; `413`; `429` (shares the budget with `PUT`, `LIKE_LIMIT_PER_HOUR`) |
 
 **Stages** (for the `owner_notify` row): `received` (saved, not tried yet), `sending`, `sent`,
@@ -195,9 +195,8 @@ row holding the folded totals. Counts are plain `count(*)` over the primary keys
 - **`GET /api/stats`** returns `{ visitors, likes, liked }`; `liked` is whether this address has a
   like. `Cache-Control: no-store`, because `liked` is per caller.
 - **Like:** `PUT /api/like` likes, `DELETE /api/like` takes it back; both are idempotent and return
-  the new `{ likes, liked }`. One like per address. Only an address already counted as a visitor may
-  like, so a script cannot like without first looking like a page view (and a bot's visit does not
-  count): otherwise `409 { error: "visit_first" }`.
+  the new `{ likes, liked }`. One like per address. A like also counts the address as a visitor (the page's visit call and
+  the like can come from two addresses on phones); a bot's like stores nothing.
 - **Limits** per address per hour, each route its own limiter, separate from the contact one: visit 30
   (`VISIT_LIMIT_PER_HOUR`), like and unlike together 30 (`LIKE_LIMIT_PER_HOUR`), stats 120
   (`STATS_LIMIT_PER_HOUR`). Over the limit: `429 { error: "rate_limited" }`. Bot visits count toward the

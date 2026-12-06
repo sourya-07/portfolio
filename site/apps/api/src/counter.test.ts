@@ -191,16 +191,17 @@ describe("PUT and DELETE /api/like", () => {
     expect((await rows()).likes).toBe(1);
   });
 
-  it("a like without a visit is 409 and stores nothing; a bot's visit does not open the door", async () => {
+  it("a like without a visit counts the caller as a visitor too (phones switch addresses); a bot's like stores nothing", async () => {
     const app = build();
-    const res = await caller(app, "192.0.2.3").like().expect(409);
-    expect(res.body).toEqual({ error: "visit_first" });
+    const res = await caller(app, "192.0.2.3").like().expect(200);
+    expect(res.body).toEqual({ likes: 1, liked: true });
     expect(res.headers["cache-control"]).toBe("no-store");
+    expect(await rows()).toMatchObject({ visitors: 1, likes: 1 });
 
     const bot = caller(app, "192.0.2.4", "Twitterbot/1.0");
     await bot.visit().expect(204);
-    await bot.like().expect(409);
-    expect(await rows()).toMatchObject({ visitors: 0, likes: 0 });
+    expect((await bot.like().expect(200)).body).toEqual({ likes: 1, liked: false });
+    expect(await rows()).toMatchObject({ visitors: 1, likes: 1 });
   });
 
   it("unlike without a visit or a like changes nothing", async () => {
